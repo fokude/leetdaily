@@ -1,4 +1,5 @@
 import problems from "../problems/__data__/Problems";
+import { neetcodeUrlFor } from "./neetcodeMap";
 
 export interface ProblemLink {
   slug: string;
@@ -21,6 +22,7 @@ export const problemFromSlug = (slug: string): ProblemLink =>
   known.get(slug) ?? {
     slug,
     leetcode: `https://leetcode.com/problems/${slug}/`,
+    neetcode: neetcodeUrlFor(slug),
   };
 
 export const problemName = (slug: string): string =>
