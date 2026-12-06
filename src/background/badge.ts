@@ -13,5 +13,5 @@ export const updateBadge = async (): Promise<void> => {
   }
   const due = dueSlugs(await loadProgress(), today());
   await chrome.action.setBadgeText({ text: badgeText(due.length) });
-  await chrome.action.setBadgeBackgroundColor({ color: "#3898ec" });
+  await chrome.action.setBadgeBackgroundColor({ color: "#2b8ce6" });
 };

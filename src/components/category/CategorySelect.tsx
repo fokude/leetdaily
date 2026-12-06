@@ -43,17 +43,6 @@ const CategorySelect = ({ onChange }: ICategorySelect) => {
   return (
     <div className="form-group" ref={dropdownRef}>
       <p data-testid="category_select_label" className="form-label">
-        <svg
-          className="form-label-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M4 6h16M4 12h16M4 18h7" />
-        </svg>
         Choose a category:
       </p>
       <div className="custom-dropdown-wrapper">

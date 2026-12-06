@@ -23,6 +23,7 @@ body {
 .dash h1 {
   font-family: var(--font-heading);
   font-size: 1.6rem;
+  color: var(--text-heading);
 }
 
 .dash h2 {
@@ -63,23 +64,26 @@ body {
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
+  padding: 7px 13px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
   background: var(--secondary);
   color: var(--text-main);
   cursor: pointer;
-  transition: var(--transition);
+  transition:
+    background-color var(--transition),
+    border-color var(--transition);
 }
 
-.dash-btn:hover {
+.dash-btn:hover:not(:disabled) {
   background: var(--secondary-hover);
-  border-color: var(--border-glow);
+  border-color: var(--border-strong);
 }
 
 .dash-message {
   padding: 10px 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-yellow-border);
   background: var(--accent-yellow);
   color: var(--accent-yellow-text);
   font-size: 0.85rem;
@@ -87,20 +91,29 @@ body {
 
 .dash-tabs {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .dash-tab {
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  padding: 8px 16px;
-  border-radius: 20px;
+  padding: 7px 13px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
   background: var(--bg-card);
   color: var(--text-muted);
   cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition);
+}
+
+.dash-tab:hover:not(:disabled):not(.active) {
+  border-color: var(--border-strong);
+  color: var(--text-main);
 }
 
 .dash-tab.active {
@@ -113,8 +126,7 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
+  padding: 18px 20px;
 }
 
 .dash-progress-row {
@@ -150,7 +162,8 @@ body {
 .dash-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .dash-table th {
@@ -393,8 +406,8 @@ body {
 .dash .switch {
   position: relative;
   display: inline-block;
-  width: 44px;
-  height: 24px;
+  width: 38px;
+  height: 22px;
   flex-shrink: 0;
 }
 
@@ -409,9 +422,11 @@ body {
   cursor: pointer;
   inset: 0;
   background-color: var(--secondary);
-  border: 1px solid var(--border-color);
-  transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border-radius: 24px;
+  border: 1px solid var(--border-strong);
+  transition:
+    background-color var(--transition),
+    border-color var(--transition);
+  border-radius: 22px;
 }
 
 .dash .slider:before {
@@ -419,11 +434,10 @@ body {
   content: "";
   height: 16px;
   width: 16px;
-  left: 3px;
-  bottom: 3px;
+  left: 2px;
+  bottom: 2px;
   background-color: var(--knob);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-  transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform var(--transition);
   border-radius: 50%;
 }
 
@@ -433,5 +447,5 @@ body {
 }
 
 .dash input:checked + .slider:before {
-  transform: translateX(20px);
+  transform: translateX(16px);
 }
