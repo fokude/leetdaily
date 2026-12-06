@@ -367,4 +367,39 @@ describe("App.tsx", () => {
     expect(reviewBtn).toBeDisabled();
     expect(screen.queryByTestId("recall_card")).not.toBeInTheDocument();
   });
+
+  test("daily challenge uses NeetCode when mapped and falls back to LeetCode otherwise", async () => {
+    localStorage.clear();
+    localStorage.setItem("useNeetCode", "true");
+    const updateTabMock = vi.fn();
+    const sendMessageMock = vi
+      .fn()
+      .mockResolvedValueOnce("https://leetcode.com/problems/two-sum/")
+      .mockResolvedValueOnce(
+        "https://leetcode.com/problems/first-bad-version/",
+      );
+    vi.stubGlobal("chrome", {
+      tabs: {
+        query: vi.fn().mockImplementation((_q, cb) => cb([{ id: 7 }])),
+        update: updateTabMock,
+        create: vi.fn(),
+      },
+      runtime: { sendMessage: sendMessageMock },
+    });
+
+    render(<App />);
+    const dailyBtn = screen.getByTestId("daily_button");
+
+    await userEvent.click(dailyBtn);
+    expect(updateTabMock).toHaveBeenNthCalledWith(1, 7, {
+      url: "https://neetcode.io/problems/two-integer-sum/question",
+    });
+
+    await userEvent.click(dailyBtn);
+    expect(updateTabMock).toHaveBeenNthCalledWith(2, 7, {
+      url: "https://leetcode.com/problems/first-bad-version/",
+    });
+
+    vi.unstubAllGlobals();
+  });
 });

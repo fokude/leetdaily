@@ -11,7 +11,12 @@ import { useStreak } from "./streak/useStreak";
 import { SOURCE_CODE_URL } from "./links";
 import { sendMessageToBackground } from "./chrome/chrome-utils";
 import { NEETCODE_150_ID } from "./lists/builtin";
-import { ProblemLink, problemFromSlug, problemName } from "./lists/catalog";
+import {
+  ProblemLink,
+  problemFromSlug,
+  problemName,
+  slugOf,
+} from "./lists/catalog";
 import { pickRandomSlug } from "./lists/pick";
 import { useActiveList } from "./lists/useActiveList";
 import { useLists } from "./lists/useLists";
@@ -84,19 +89,8 @@ function App() {
 
   const getDestinationUrl = (url: string): string => {
     if (!useNeetCode) return url;
-    const match = url.match(/\/problems\/([^/]+)/);
-    if (match && match[1]) {
-      let slug = match[1];
-      if (slug === "reverse-linked-list") {
-        slug = "reverse-a-linked-list";
-      } else if (slug === "merge-two-sorted-lists") {
-        slug = "merge-two-sorted-linked-lists";
-      } else if (slug === "reorder-list") {
-        slug = "reorder-linked-list";
-      }
-      return `https://neetcode.io/problems/${slug}/question?list=neetcode150`;
-    }
-    return url;
+    const slug = slugOf(url);
+    return (slug && problemFromSlug(slug).neetcode) || url;
   };
 
   const openUrl = (url: string) => {
@@ -248,21 +242,7 @@ function App() {
         {hasCategories && <CategorySelect onChange={setCategory} />}
 
         <div className="toggle-group">
-          <span className="toggle-label">
-            <svg
-              className="toggle-label-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-            </svg>
-            Solve on NeetCode
-          </span>
+          <span className="toggle-label">Solve on NeetCode</span>
           <label className="switch">
             <input
               type="checkbox"
