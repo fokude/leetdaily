@@ -11,7 +11,7 @@ export interface ProgressRecord {
 export type ProgressMap = Record<string, ProgressRecord>;
 
 /** Days until the next review at each box, Leitner style. */
-export const INTERVALS = [1, 3, 7, 14, 30];
+export const INTERVALS = [2, 5, 14, 30];
 
 export type Rating = "nailed" | "shaky" | "missed";
 
@@ -37,11 +37,15 @@ export const setSolved = (
 export const markForRevisit = (
   rec: ProgressRecord | undefined,
   now: number,
-): ProgressRecord => ({
-  ...(rec ?? blank()),
-  box: 1,
-  due: now + INTERVALS[0],
-});
+  intervals: number[] = INTERVALS,
+): ProgressRecord => {
+  const schedule = intervals.length > 0 ? intervals : INTERVALS;
+  return {
+    ...(rec ?? blank()),
+    box: 1,
+    due: now + schedule[0],
+  };
+};
 
 export const removeFromQueue = (rec: ProgressRecord): ProgressRecord => ({
   ...rec,
@@ -58,19 +62,24 @@ export const applyRating = (
   rec: ProgressRecord | undefined,
   rating: Rating,
   now: number,
+  intervals: number[] = INTERVALS,
 ): ProgressRecord => {
   const r = rec ?? blank();
-  const inBox = (box: number): ProgressRecord => ({
-    ...r,
-    box,
-    last: now,
-    due: now + INTERVALS[box - 1],
-  });
+  const schedule = intervals.length > 0 ? intervals : INTERVALS;
+  const inBox = (box: number): ProgressRecord => {
+    const clamped = Math.min(Math.max(box, 1), schedule.length);
+    return {
+      ...r,
+      box: clamped,
+      last: now,
+      due: now + schedule[clamped - 1],
+    };
+  };
 
   switch (rating) {
     case "nailed":
       if (r.box === 0) return { ...r, solved: true, last: now };
-      if (r.box >= INTERVALS.length) {
+      if (r.box >= schedule.length) {
         return { ...r, solved: true, box: 0, last: now, due: 0 };
       }
       return { ...inBox(r.box + 1), solved: true };

@@ -351,4 +351,20 @@ describe("App.tsx", () => {
 
     expect(screen.queryByTestId("streak_chip")).not.toBeInTheDocument();
   });
+
+  test("disabling active recall hides the rating prompt and greys out review queue", async () => {
+    localStorage.clear();
+    localStorage.setItem("ld:local:lastOpened", JSON.stringify("two-sum"));
+    localStorage.setItem(
+      "ld:sync:settings",
+      JSON.stringify({ activeRecall: false, intervals: [2, 5, 14, 30] }),
+    );
+
+    render(<App />);
+
+    const reviewBtn = await screen.findByTestId("revisit_queue_button");
+    expect(reviewBtn).toHaveTextContent("Active recall off");
+    expect(reviewBtn).toBeDisabled();
+    expect(screen.queryByTestId("recall_card")).not.toBeInTheDocument();
+  });
 });

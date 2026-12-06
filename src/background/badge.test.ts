@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { applyRating, today } from "../progress/records";
 import { saveProgress } from "../progress/store";
+import { saveSettings } from "../settings/settings";
 import { badgeText, updateBadge } from "./badge";
 
 describe("badge", () => {
@@ -33,5 +34,15 @@ describe("badge", () => {
     await updateBadge();
 
     expect(setBadgeText).toHaveBeenCalledWith({ text: "1" });
+  });
+
+  test("updateBadge clears the badge when active recall is disabled", async () => {
+    const missed = applyRating(undefined, "missed", today() - 5);
+    await saveProgress({ "two-sum": missed }, ["two-sum"]);
+    await saveSettings({ activeRecall: false, intervals: [2, 5, 14, 30] });
+
+    await updateBadge();
+
+    expect(setBadgeText).toHaveBeenCalledWith({ text: "" });
   });
 });

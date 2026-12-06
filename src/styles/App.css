@@ -3,7 +3,7 @@
   padding: 16px 20px 12px;
   background: radial-gradient(
     circle at 50% 0%,
-    rgba(124, 148, 115, 0.15) 0%,
+    rgba(var(--primary-rgb), 0.15) 0%,
     transparent 65%
   );
   display: flex;
@@ -28,12 +28,12 @@
   border-radius: 14px;
   background: linear-gradient(
     135deg,
-    rgba(124, 148, 115, 0.15) 0%,
-    rgba(124, 148, 115, 0.05) 100%
+    rgba(var(--primary-rgb), 0.15) 0%,
+    rgba(var(--primary-rgb), 0.05) 100%
   );
-  border: 1px solid rgba(124, 148, 115, 0.25);
+  border: 1px solid rgba(var(--primary-rgb), 0.25);
   box-shadow:
-    0 8px 20px rgba(124, 148, 115, 0.08),
+    0 8px 20px rgba(var(--primary-rgb), 0.08),
     inset 0 1px 1px rgba(255, 255, 255, 0.8);
   margin-bottom: 8px;
   transition: var(--transition);
@@ -62,10 +62,10 @@
 }
 
 .logo-svg {
-  width: 28px;
-  height: 28px;
-  fill: var(--primary);
-  filter: drop-shadow(0 1px 2px rgba(124, 148, 115, 0.2));
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+  filter: drop-shadow(0 1px 2px rgba(var(--primary-rgb), 0.25));
 }
 
 .title-container {
@@ -102,7 +102,7 @@ h1.app-title {
   color: var(--accent-yellow-text);
   border: 1px solid var(--accent-yellow-border);
   border-radius: 20px;
-  box-shadow: 0 2px 8px rgba(124, 148, 115, 0.05);
+  box-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.05);
 }
 
 .description {
@@ -128,7 +128,7 @@ h1.app-title {
 }
 
 .card:hover {
-  border-color: rgba(124, 148, 115, 0.3);
+  border-color: rgba(var(--primary-rgb), 0.3);
   box-shadow: var(--shadow-lg);
 }
 
@@ -258,7 +258,7 @@ h1.app-title {
 }
 
 .custom-dropdown-item.selected {
-  background-color: rgba(124, 148, 115, 0.1);
+  background-color: rgba(var(--primary-rgb), 0.1);
   color: var(--primary);
   font-weight: 700;
 }
@@ -309,13 +309,13 @@ h1.app-title {
 .btn-primary {
   background: var(--primary);
   color: var(--text-inverse);
-  box-shadow: 0 4px 12px rgba(124, 148, 115, 0.2);
+  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.2);
 }
 
 .btn-primary:hover {
   background: var(--primary-hover);
   transform: translateY(-1.5px);
-  box-shadow: 0 6px 16px rgba(124, 148, 115, 0.3);
+  box-shadow: 0 6px 16px rgba(var(--primary-rgb), 0.3);
 }
 
 .btn-primary:hover .btn-icon {
@@ -324,7 +324,7 @@ h1.app-title {
 
 .btn-primary:active {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(124, 148, 115, 0.2);
+  box-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.2);
 }
 
 .btn-secondary {
@@ -335,9 +335,9 @@ h1.app-title {
 
 .btn-secondary:hover {
   background-color: var(--secondary-hover);
-  border-color: rgba(124, 148, 115, 0.3);
+  border-color: rgba(var(--primary-rgb), 0.3);
   transform: translateY(-1.5px);
-  box-shadow: 0 4px 12px rgba(124, 148, 115, 0.1);
+  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.1);
 }
 
 .btn-secondary:hover .btn-icon {
@@ -368,14 +368,14 @@ h1.app-title {
   transition: var(--transition);
   padding: 6px 12px;
   border-radius: 20px;
-  background: rgba(124, 148, 115, 0.04);
+  background: rgba(var(--primary-rgb), 0.04);
   border: 1px solid transparent;
 }
 
 .footer-link:hover {
   color: var(--primary) !important;
-  background: rgba(124, 148, 115, 0.08);
-  border-color: rgba(124, 148, 115, 0.15);
+  background: rgba(var(--primary-rgb), 0.08);
+  border-color: rgba(var(--primary-rgb), 0.15);
   transform: translateY(-1px);
 }
 

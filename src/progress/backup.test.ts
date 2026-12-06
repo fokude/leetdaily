@@ -39,4 +39,20 @@ describe("backup", () => {
     });
     expect(() => parseBackup(bad)).toThrow("Bad custom list");
   });
+
+  test("round-trips settings when present and rejects malformed settings", () => {
+    const settings = { activeRecall: false, intervals: [1, 2, 4] };
+    expect(parseBackup(serializeBackup(progress, lists, settings))).toEqual({
+      progress,
+      lists,
+      settings,
+    });
+
+    const bad = JSON.stringify({
+      version: 1,
+      progress,
+      settings: { activeRecall: true, intervals: [] },
+    });
+    expect(() => parseBackup(bad)).toThrow("Bad settings");
+  });
 });

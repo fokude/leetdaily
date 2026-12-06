@@ -16,6 +16,12 @@ import {
   today,
 } from "../progress/records";
 import { useProgress } from "../progress/useProgress";
+import {
+  INTERVAL_PRESETS,
+  MAX_INTERVALS,
+  MAX_INTERVAL_DAYS,
+} from "../settings/settings";
+import { useSettings } from "../settings/useSettings";
 import { storageSet } from "../storage/storage";
 import ThemeToggle from "../components/theme/ThemeToggle";
 import { useStreak } from "../streak/useStreak";
@@ -36,21 +42,33 @@ const hrefFor = (slug: string): string => {
 const rememberOpened = (slug: string) =>
   storageSet({ [LAST_OPENED_KEY]: slug }, "local");
 
-function ProblemLink({ slug }: { slug: string }) {
+function ProblemLink({
+  slug,
+  activeRecall,
+}: {
+  slug: string;
+  activeRecall: boolean;
+}) {
   return (
     <a
       href={hrefFor(slug)}
       target="_blank"
       rel="noreferrer"
-      onClick={() => rememberOpened(slug)}
+      onClick={() => {
+        if (activeRecall) rememberOpened(slug);
+      }}
     >
       {problemName(slug)}
     </a>
   );
 }
 
+const sameIntervals = (a: number[], b: number[]): boolean =>
+  a.length === b.length && a.every((n, i) => n === b[i]);
+
 function Dashboard() {
   const { progress, loaded, update, replaceAll } = useProgress();
+  const { settings, updateSettings, replaceSettings } = useSettings();
   const streak = useStreak();
   const { lists, custom, addList, removeList, replaceCustom } = useLists();
   const [creating, setCreating] = useState(false);
@@ -59,6 +77,9 @@ function Dashboard() {
   const { active: list, setActiveId } = useActiveList(lists);
   const [filter, setFilter] = useState<Filter>("all");
   const [message, setMessage] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteClearQueue, setDeleteClearQueue] = useState(false);
+  const [deleteClearSolved, setDeleteClearSolved] = useState(false);
 
   const now = today();
   const queued = queuedSlugs(progress);
@@ -94,8 +115,19 @@ function Dashboard() {
     update(queued, (rec) => (rec?.solved ? removeFromQueue(rec) : undefined));
   };
 
+  const resetAllProgress = () => {
+    if (
+      !window.confirm(
+        "Clear all solved marks and empty the revisit queue across every list?",
+      )
+    ) {
+      return;
+    }
+    replaceAll({});
+  };
+
   const exportBackup = () => {
-    const blob = new Blob([serializeBackup(progress, custom)], {
+    const blob = new Blob([serializeBackup(progress, custom, settings)], {
       type: "application/json",
     });
     const a = document.createElement("a");
@@ -120,16 +152,53 @@ function Dashboard() {
     }
   };
 
-  const deleteList = async () => {
-    if (
-      !window.confirm(
-        `Delete the list "${list.name}"? Progress on its problems is kept.`,
-      )
-    ) {
-      return;
+  const otherSlugs = new Set(
+    lists.filter((l) => l.id !== list.id).flatMap((l) => l.slugs),
+  );
+  const uniqueSlugs = list.slugs.filter((s) => !otherSlugs.has(s));
+  const sharedCount = list.slugs.length - uniqueSlugs.length;
+
+  const openDeleteModal = () => {
+    setDeleteClearQueue(false);
+    setDeleteClearSolved(false);
+    setDeleting(true);
+  };
+
+  const confirmDeleteList = async () => {
+    if (uniqueSlugs.length > 0 && (deleteClearQueue || deleteClearSolved)) {
+      await update(uniqueSlugs, (rec) => {
+        if (!rec) return undefined;
+        let next = rec;
+        if (deleteClearQueue) next = removeFromQueue(next);
+        if (deleteClearSolved) next = { ...next, solved: false };
+        return next.solved || next.box > 0 ? next : undefined;
+      });
     }
     await removeList(list.id);
+    setDeleting(false);
     setActiveId(lists[0].id);
+  };
+
+  const setIntervalDay = (index: number, raw: string) => {
+    const num = Number.parseInt(raw, 10);
+    if (!Number.isInteger(num) || num < 1 || num > MAX_INTERVAL_DAYS) return;
+    const next = [...settings.intervals];
+    next[index] = num;
+    updateSettings({ intervals: next });
+  };
+
+  const addIntervalStep = () => {
+    if (settings.intervals.length >= MAX_INTERVALS) return;
+    const last = settings.intervals[settings.intervals.length - 1] ?? 1;
+    const nextDay = Math.min(MAX_INTERVAL_DAYS, last * 2);
+    updateSettings({ intervals: [...settings.intervals, nextDay] });
+  };
+
+  const removeIntervalStep = (index: number) => {
+    if (settings.intervals.length <= 1) return;
+    updateSettings({
+      intervals: settings.intervals.filter((_, i) => i !== index),
+    });
   };
 
   const importBackup = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -143,6 +212,7 @@ function Dashboard() {
       }
       await replaceAll(imported.progress);
       await replaceCustom(imported.lists);
+      if (imported.settings) await replaceSettings(imported.settings);
       setMessage(
         `Imported ${Object.keys(imported.progress).length} problems and ${imported.lists.length} custom lists.`,
       );
@@ -298,18 +368,22 @@ function Dashboard() {
                       />
                     </td>
                     <td>
-                      <ProblemLink slug={slug} />
+                      <ProblemLink
+                        slug={slug}
+                        activeRecall={settings.activeRecall}
+                      />
                     </td>
                     <td className="muted">{lastLabel(rec)}</td>
                     <td>
                       <button
                         className="dash-link"
                         data-testid={`queue_${slug}`}
+                        disabled={!settings.activeRecall}
                         onClick={() =>
                           update([slug], (r) =>
                             inQueue && r
                               ? removeFromQueue(r)
-                              : markForRevisit(r, now),
+                              : markForRevisit(r, now, settings.intervals),
                           )
                         }
                       >
@@ -324,8 +398,17 @@ function Dashboard() {
         )}
       </section>
 
-      <section className="dash-card">
+      <section
+        className={`dash-card ${settings.activeRecall ? "" : "dash-card-disabled"}`}
+        data-testid="revisit_section"
+      >
         <h2>Revisit queue</h2>
+        {!settings.activeRecall && (
+          <p className="muted" data-testid="recall_paused_notice">
+            Active recall is off. Your queue is paused and will resume when you
+            turn it back on in Settings.
+          </p>
+        )}
         {queued.length === 0 ? (
           <p className="muted">
             Nothing queued. Mark problems as shaky or missed from the popup.
@@ -337,7 +420,7 @@ function Dashboard() {
                 <th>Problem</th>
                 <th>Last attempt</th>
                 <th>Due</th>
-                <th>Box</th>
+                <th>Progress</th>
               </tr>
             </thead>
             <tbody>
@@ -347,16 +430,122 @@ function Dashboard() {
                   className={progress[slug].due <= now ? "queued" : ""}
                 >
                   <td>
-                    <ProblemLink slug={slug} />
+                    <ProblemLink
+                      slug={slug}
+                      activeRecall={settings.activeRecall}
+                    />
                   </td>
                   <td className="muted">{lastLabel(progress[slug])}</td>
                   <td>{dueLabel(progress[slug], now)}</td>
-                  <td className="muted">{progress[slug].box}</td>
+                  <td className="muted">
+                    {Math.min(progress[slug].box, settings.intervals.length)} /{" "}
+                    {settings.intervals.length}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
+      </section>
+
+      <section className="dash-card dash-settings" data-testid="settings_card">
+        <h2>Settings</h2>
+        <div className="dash-setting-row">
+          <div>
+            <p className="dash-setting-title">Active recall</p>
+            <p className="muted">
+              Ask for ratings in the popup and schedule missed or shaky problems
+              for review. Turning this off pauses your queue without wiping it.
+            </p>
+          </div>
+          <label className="switch">
+            <input
+              type="checkbox"
+              data-testid="active_recall_toggle"
+              checked={settings.activeRecall}
+              onChange={(e) =>
+                updateSettings({ activeRecall: e.target.checked })
+              }
+            />
+            <span className="slider round"></span>
+          </label>
+        </div>
+
+        <div
+          className={`dash-schedule ${settings.activeRecall ? "" : "dash-card-disabled"}`}
+        >
+          <div>
+            <p className="dash-setting-title">Review schedule</p>
+            <p className="muted" data-testid="schedule_summary">
+              {settings.intervals.length} review
+              {settings.intervals.length === 1 ? "" : "s"} to clear from the
+              queue (days between reviews).
+            </p>
+          </div>
+          <div className="dash-presets">
+            {INTERVAL_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                data-testid={`preset_${preset.id}`}
+                className={`dash-tab ${
+                  sameIntervals(settings.intervals, preset.intervals)
+                    ? "active"
+                    : ""
+                }`}
+                disabled={!settings.activeRecall}
+                onClick={() =>
+                  updateSettings({ intervals: [...preset.intervals] })
+                }
+              >
+                {preset.label} ({preset.intervals.join(", ")})
+              </button>
+            ))}
+          </div>
+          <div className="dash-intervals">
+            {settings.intervals.map((days, index) => (
+              <div className="dash-interval-chip" key={index}>
+                <span className="muted">#{index + 1}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={MAX_INTERVAL_DAYS}
+                  aria-label={`Review ${index + 1} interval in days`}
+                  data-testid={`interval_${index}`}
+                  className="dash-interval-input"
+                  value={days}
+                  disabled={!settings.activeRecall}
+                  onChange={(e) => setIntervalDay(index, e.target.value)}
+                />
+                <span className="muted">d</span>
+                <button
+                  type="button"
+                  className="dash-interval-remove"
+                  aria-label={`Remove review ${index + 1}`}
+                  data-testid={`remove_interval_${index}`}
+                  disabled={
+                    !settings.activeRecall || settings.intervals.length <= 1
+                  }
+                  onClick={() => removeIntervalStep(index)}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="dash-btn"
+              data-testid="add_interval"
+              disabled={
+                !settings.activeRecall ||
+                settings.intervals.length >= MAX_INTERVALS
+              }
+              onClick={addIntervalStep}
+            >
+              + Add review
+            </button>
+          </div>
+        </div>
       </section>
 
       <section className="dash-card dash-danger">
@@ -376,17 +565,85 @@ function Dashboard() {
           >
             Reset revisit queue
           </button>
+          <button
+            className="dash-btn"
+            data-testid="reset_all"
+            onClick={resetAllProgress}
+          >
+            Reset all progress
+          </button>
           {!list.builtIn && (
             <button
               className="dash-btn"
               data-testid="delete_list"
-              onClick={deleteList}
+              onClick={openDeleteModal}
             >
               Delete {list.name}
             </button>
           )}
         </div>
       </section>
+
+      {deleting && (
+        <div className="dash-modal-backdrop">
+          <div
+            className="dash-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete_modal_title"
+            data-testid="delete_list_modal"
+          >
+            <h2 id="delete_modal_title">Delete &ldquo;{list.name}&rdquo;?</h2>
+            <p className="muted" data-testid="delete_modal_summary">
+              {uniqueSlugs.length > 0 && sharedCount > 0
+                ? `${uniqueSlugs.length} problem${uniqueSlugs.length === 1 ? "" : "s"} ${uniqueSlugs.length === 1 ? "is" : "are"} only in ${list.name} (${sharedCount} shared with other lists will be kept).`
+                : uniqueSlugs.length > 0
+                  ? `All ${uniqueSlugs.length} problem${uniqueSlugs.length === 1 ? "" : "s"} ${uniqueSlugs.length === 1 ? "is" : "are"} only in ${list.name}.`
+                  : `All ${sharedCount} problem${sharedCount === 1 ? "" : "s"} in ${list.name} are shared with other lists, so their progress will be kept.`}
+            </p>
+            {uniqueSlugs.length > 0 && (
+              <div className="dash-modal-options">
+                <label className="dash-checkbox">
+                  <input
+                    type="checkbox"
+                    data-testid="delete_clear_queue"
+                    checked={deleteClearQueue}
+                    onChange={(e) => setDeleteClearQueue(e.target.checked)}
+                  />
+                  <span>Remove from revisit queue</span>
+                </label>
+                <label className="dash-checkbox">
+                  <input
+                    type="checkbox"
+                    data-testid="delete_clear_solved"
+                    checked={deleteClearSolved}
+                    onChange={(e) => setDeleteClearSolved(e.target.checked)}
+                  />
+                  <span>Clear solved marks</span>
+                </label>
+              </div>
+            )}
+            <div className="dash-modal-actions">
+              <button
+                type="button"
+                className="dash-btn"
+                data-testid="delete_cancel"
+                onClick={() => setDeleting(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="dash-btn dash-btn-primary"
+                data-testid="delete_confirm"
+                onClick={confirmDeleteList}
+              >
+                Delete list
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="dash-footer">
         <a href={SOURCE_CODE_URL} target="_blank" rel="noreferrer">

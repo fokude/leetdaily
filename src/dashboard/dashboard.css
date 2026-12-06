@@ -233,3 +233,205 @@ body {
   width: 18px;
   height: 18px;
 }
+
+.dash-card-disabled {
+  opacity: 0.55;
+}
+
+.dash-link:disabled {
+  opacity: 0.45;
+  cursor: default;
+  text-decoration: none;
+}
+
+.dash-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dash-settings h2 {
+  margin-bottom: 0;
+}
+
+.dash-setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.dash-setting-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.dash-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dash-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dash-intervals {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.dash-interval-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  font-size: 0.85rem;
+}
+
+.dash-interval-input {
+  width: 48px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+}
+
+.dash-interval-input:focus {
+  outline: none;
+}
+
+.dash-interval-remove {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.dash-interval-remove:hover:not(:disabled) {
+  color: var(--text-main);
+}
+
+.dash-interval-remove:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dash-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.dash-modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dash-modal h2 {
+  margin-bottom: 0;
+}
+
+.dash-modal-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dash-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.dash-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dash-btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--text-inverse);
+}
+
+.dash-btn-primary:hover {
+  background: var(--primary);
+  opacity: 0.92;
+}
+
+.dash .switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.dash .switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.dash .slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--secondary);
+  border: 1px solid var(--border-color);
+  transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 24px;
+}
+
+.dash .slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: var(--knob);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 50%;
+}
+
+.dash input:checked + .slider {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.dash input:checked + .slider:before {
+  transform: translateX(20px);
+}

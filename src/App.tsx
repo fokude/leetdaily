@@ -23,6 +23,7 @@ import {
   today,
 } from "./progress/records";
 import { useProgress } from "./progress/useProgress";
+import { useSettings } from "./settings/useSettings";
 import { storageGet, storageRemove, storageSet } from "./storage/storage";
 
 const LAST_OPENED_KEY = "lastOpened";
@@ -34,6 +35,7 @@ function App() {
   });
 
   const { progress, update } = useProgress();
+  const { settings } = useSettings();
   const { lists } = useLists();
   const streak = useStreak();
   const { active, setActiveId } = useActiveList(lists);
@@ -59,13 +61,17 @@ function App() {
 
   const handleRating = (rating: Rating) => {
     if (!lastOpened) return;
-    update([lastOpened], (rec) => applyRating(rec, rating, today()));
+    update([lastOpened], (rec) =>
+      applyRating(rec, rating, today(), settings.intervals),
+    );
     streak.record();
     finishRating();
   };
 
   const openProblem = (problem: ProblemLink) => {
-    storageSet({ [LAST_OPENED_KEY]: problem.slug }, "local");
+    if (settings.activeRecall) {
+      storageSet({ [LAST_OPENED_KEY]: problem.slug }, "local");
+    }
     openUrl(
       useNeetCode && problem.neetcode ? problem.neetcode : problem.leetcode,
     );
@@ -111,7 +117,8 @@ function App() {
   };
 
   const openRevisit = () => {
-    if (due.length) openProblem(problemFromSlug(due[0]));
+    if (settings.activeRecall && due.length)
+      openProblem(problemFromSlug(due[0]));
   };
 
   const openDashboard = () => {
@@ -158,9 +165,17 @@ function App() {
           <svg
             className="logo-svg"
             viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+            <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+            <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+            <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
           </svg>
         </div>
         <div className="title-container">
@@ -182,7 +197,7 @@ function App() {
         </div>
       </div>
 
-      {lastOpened && (
+      {settings.activeRecall && lastOpened && (
         <div className="modal-backdrop">
           <div
             className="card recall-card"
@@ -281,12 +296,14 @@ function App() {
           id="revisit_queue_button"
           onClick={openRevisit}
           variant="secondary"
-          disabled={due.length === 0}
+          disabled={!settings.activeRecall || due.length === 0}
         >
           <span>
-            {due.length > 0
-              ? `Review due (${due.length})`
-              : `Nothing due (${queued.length} queued)`}
+            {!settings.activeRecall
+              ? "Active recall off"
+              : due.length > 0
+                ? `Review due (${due.length})`
+                : `Nothing due (${queued.length} queued)`}
           </span>
         </Button>
 

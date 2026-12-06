@@ -17,12 +17,12 @@ describe("applyRating", () => {
     });
   });
 
-  test("shaky on a fresh problem queues it for tomorrow", () => {
+  test("shaky on a fresh problem queues it at the first interval", () => {
     expect(applyRating(undefined, "shaky", 100)).toEqual({
       solved: true,
       box: 1,
       last: 100,
-      due: 101,
+      due: 100 + INTERVALS[0],
     });
   });
 
@@ -31,7 +31,7 @@ describe("applyRating", () => {
       solved: false,
       box: 1,
       last: 100,
-      due: 101,
+      due: 100 + INTERVALS[0],
     });
   });
 
@@ -61,7 +61,7 @@ describe("applyRating", () => {
       solved: true,
       box: 1,
       last: 15,
-      due: 16,
+      due: 15 + INTERVALS[0],
     });
   });
 
@@ -70,6 +70,29 @@ describe("applyRating", () => {
     expect(applyRating(rec, "shaky", 8)).toMatchObject({
       box: 3,
       due: 8 + INTERVALS[2],
+    });
+  });
+
+  test("respects custom intervals and clamps box when schedule shrinks", () => {
+    const cram = [1, 2, 4];
+    expect(applyRating(undefined, "missed", 10, cram)).toEqual({
+      solved: false,
+      box: 1,
+      last: 10,
+      due: 11,
+    });
+    const oldBox5 = { solved: true, box: 5, last: 1, due: 10 };
+    expect(applyRating(oldBox5, "shaky", 10, cram)).toEqual({
+      solved: true,
+      box: 3,
+      last: 10,
+      due: 14,
+    });
+    expect(applyRating(oldBox5, "nailed", 10, cram)).toEqual({
+      solved: true,
+      box: 0,
+      last: 10,
+      due: 0,
     });
   });
 });
@@ -93,6 +116,9 @@ describe("queues", () => {
   test("markForRevisit queues without changing the last attempt", () => {
     expect(
       markForRevisit({ solved: true, box: 0, last: 7, due: 0 }, 50),
+    ).toEqual({ solved: true, box: 1, last: 7, due: 50 + INTERVALS[0] });
+    expect(
+      markForRevisit({ solved: true, box: 0, last: 7, due: 0 }, 50, [1, 2, 4]),
     ).toEqual({ solved: true, box: 1, last: 7, due: 51 });
   });
 });

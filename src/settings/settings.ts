@@ -1,0 +1,70 @@
+import { storageGet, storageSet } from "../storage/storage";
+
+export const SETTINGS_KEY = "settings";
+export const MAX_INTERVALS = 10;
+export const MAX_INTERVAL_DAYS = 365;
+
+export interface Settings {
+  activeRecall: boolean;
+  /** Days until next review at each stage; length is reviews needed to clear. */
+  intervals: number[];
+}
+
+export interface IntervalPreset {
+  id: string;
+  label: string;
+  intervals: number[];
+}
+
+export const INTERVAL_PRESETS: IntervalPreset[] = [
+  { id: "cram", label: "Cram", intervals: [1, 2, 4] },
+  { id: "default", label: "Default", intervals: [2, 5, 14, 30] },
+  { id: "relaxed", label: "Relaxed", intervals: [1, 3, 7, 14, 30] },
+];
+
+export const DEFAULT_SETTINGS: Settings = {
+  activeRecall: true,
+  intervals: [2, 5, 14, 30],
+};
+
+export const isValidIntervals = (v: unknown): v is number[] =>
+  Array.isArray(v) &&
+  v.length >= 1 &&
+  v.length <= MAX_INTERVALS &&
+  v.every(
+    (n) =>
+      typeof n === "number" &&
+      Number.isInteger(n) &&
+      n >= 1 &&
+      n <= MAX_INTERVAL_DAYS,
+  );
+
+export const sanitizeSettings = (raw: unknown): Settings => {
+  if (typeof raw !== "object" || raw === null) {
+    return {
+      activeRecall: DEFAULT_SETTINGS.activeRecall,
+      intervals: [...DEFAULT_SETTINGS.intervals],
+    };
+  }
+  const obj = raw as Record<string, unknown>;
+  return {
+    activeRecall:
+      typeof obj.activeRecall === "boolean"
+        ? obj.activeRecall
+        : DEFAULT_SETTINGS.activeRecall,
+    intervals: isValidIntervals(obj.intervals)
+      ? [...obj.intervals]
+      : [...DEFAULT_SETTINGS.intervals],
+  };
+};
+
+export const isSettingsKey = (key: string): boolean => key === SETTINGS_KEY;
+
+export const loadSettings = async (): Promise<Settings> => {
+  const res = await storageGet<unknown>([SETTINGS_KEY]);
+  return sanitizeSettings(res[SETTINGS_KEY]);
+};
+
+export const saveSettings = async (settings: Settings): Promise<void> => {
+  await storageSet({ [SETTINGS_KEY]: sanitizeSettings(settings) });
+};

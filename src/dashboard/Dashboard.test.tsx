@@ -117,7 +117,6 @@ describe("Dashboard", () => {
   });
 
   test("deleting a custom list keeps problem progress", async () => {
-    window.confirm = vi.fn().mockReturnValue(true);
     await saveProgress(
       { "two-sum": applyRating(undefined, "nailed", today()) },
       ["two-sum"],
@@ -129,11 +128,87 @@ describe("Dashboard", () => {
     await userEvent.type(screen.getByTestId("list_input"), "two-sum");
     await userEvent.click(screen.getByTestId("create_list_button"));
     await userEvent.click(await screen.findByTestId("delete_list"));
+    await userEvent.click(await screen.findByTestId("delete_confirm"));
 
     expect(await screen.findByTestId("list_progress")).toHaveTextContent(
       "/ 150 solved",
     );
     expect((await loadProgress())["two-sum"].solved).toBe(true);
+  });
+
+  test("deleting a custom list can clear queue only for problems unique to that list", async () => {
+    await saveProgress(
+      {
+        "two-sum": applyRating(undefined, "missed", today()),
+        "custom-only-problem": applyRating(undefined, "missed", today()),
+      },
+      ["two-sum", "custom-only-problem"],
+    );
+    render(<Dashboard />);
+
+    await userEvent.click(await screen.findByTestId("new_list_button"));
+    await userEvent.type(screen.getByTestId("list_name"), "Axon");
+    await userEvent.type(
+      screen.getByTestId("list_input"),
+      "two-sum{enter}custom-only-problem",
+    );
+    await userEvent.click(screen.getByTestId("create_list_button"));
+    await userEvent.click(await screen.findByTestId("delete_list"));
+
+    expect(await screen.findByTestId("delete_modal_summary")).toHaveTextContent(
+      "1 problem is only in Axon (1 shared with other lists will be kept).",
+    );
+    await userEvent.click(screen.getByTestId("delete_clear_queue"));
+    await userEvent.click(screen.getByTestId("delete_confirm"));
+
+    const saved = await loadProgress();
+    expect(saved["two-sum"].box).toBe(1);
+    expect(saved["custom-only-problem"]).toBeUndefined();
+  });
+
+  test("toggling active recall off disables queue actions and dims revisit section", async () => {
+    render(<Dashboard />);
+
+    await userEvent.click(await screen.findByTestId("active_recall_toggle"));
+
+    expect(screen.getByTestId("revisit_section")).toHaveClass(
+      "dash-card-disabled",
+    );
+    expect(screen.getByTestId("recall_paused_notice")).toBeInTheDocument();
+    expect(screen.getByTestId("queue_two-sum")).toBeDisabled();
+  });
+
+  test("switching review schedule preset updates progress indicator in revisit queue", async () => {
+    await saveProgress(
+      { "two-sum": applyRating(undefined, "missed", today()) },
+      ["two-sum"],
+    );
+    render(<Dashboard />);
+
+    const table = await screen.findByTestId("queue_table");
+    expect(within(table).getByText("1 / 4")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId("preset_cram"));
+    expect(within(table).getByText("1 / 3")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId("add_interval"));
+    expect(within(table).getByText("1 / 4")).toBeInTheDocument();
+  });
+
+  test("reset all progress clears solved marks and queue across all lists", async () => {
+    window.confirm = vi.fn().mockReturnValue(true);
+    await saveProgress(
+      {
+        "two-sum": applyRating(undefined, "nailed", today()),
+        "custom-only-problem": applyRating(undefined, "missed", today()),
+      },
+      ["two-sum", "custom-only-problem"],
+    );
+    render(<Dashboard />);
+
+    await userEvent.click(await screen.findByTestId("reset_all"));
+
+    expect(await loadProgress()).toEqual({});
   });
 
   test("opens on the saved list and saves the list you switch to", async () => {
