@@ -154,9 +154,16 @@ describe("Dashboard", () => {
     expect(screen.queryByTestId("row_lru-cache")).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByTestId("edit_list_button"));
+    await userEvent.type(screen.getByTestId("edit_list_name"), " Draft");
     await userEvent.click(screen.getByTestId("edit_list_delete"));
-    expect(screen.queryByTestId("edit_list_modal")).not.toBeInTheDocument();
     expect(screen.getByTestId("delete_list_modal")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId("delete_cancel"));
+    expect(screen.queryByTestId("delete_list_modal")).not.toBeInTheDocument();
+    expect(screen.getByTestId("edit_list_modal")).toBeInTheDocument();
+    expect(screen.getByTestId("edit_list_name")).toHaveValue(
+      "Axon Onsite Draft",
+    );
   });
 
   test("deleting a custom list keeps problem progress", async () => {

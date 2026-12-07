@@ -142,6 +142,7 @@ function Dashboard() {
     }
     await removeList(list.id);
     setDeleting(false);
+    setEditing(false);
     setActiveId(lists[0].id);
   };
 
@@ -390,11 +391,9 @@ function Dashboard() {
       {editing && !list.builtIn && (
         <EditListModal
           list={list}
+          suspended={deleting}
           onCancel={() => setEditing(false)}
-          onDelete={() => {
-            setEditing(false);
-            setDeleting(true);
-          }}
+          onDelete={() => setDeleting(true)}
           onSave={saveEditedList}
         />
       )}

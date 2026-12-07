@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface DeleteListModalProps {
   listName: string;
@@ -18,6 +18,14 @@ export function DeleteListModal({
   const [clearQueue, setClearQueue] = useState(false);
   const [clearSolved, setClearSolved] = useState(false);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onCancel]);
+
   const summary =
     uniqueCount > 0 && sharedCount > 0
       ? `${uniqueCount} problem${uniqueCount === 1 ? "" : "s"} ${uniqueCount === 1 ? "is" : "are"} only in ${listName} (${sharedCount} shared with other lists will be kept).`
@@ -26,7 +34,12 @@ export function DeleteListModal({
         : `All ${sharedCount} problem${sharedCount === 1 ? "" : "s"} in ${listName} are shared with other lists, so their progress will be kept.`;
 
   return (
-    <div className="dash-modal-backdrop">
+    <div
+      className="dash-modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCancel();
+      }}
+    >
       <div
         className="dash-modal"
         role="dialog"

@@ -5,6 +5,7 @@ import { parseListInput } from "../lists/parseList";
 
 interface EditListModalProps {
   list: ProblemList;
+  suspended?: boolean;
   onCancel: () => void;
   onDelete: () => void;
   onSave: (name: string, slugs: string[]) => Promise<void>;
@@ -12,6 +13,7 @@ interface EditListModalProps {
 
 export function EditListModal({
   list,
+  suspended = false,
   onCancel,
   onDelete,
   onSave,
@@ -20,12 +22,13 @@ export function EditListModal({
   const [input, setInput] = useState(list.slugs.join("\n"));
 
   useEffect(() => {
+    if (suspended) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCancel();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onCancel]);
+  }, [suspended, onCancel]);
 
   const parsed = parseListInput(input);
   const original = new Set(list.slugs);
