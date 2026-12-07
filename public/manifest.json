@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "version": "2.2.0",
   "name": "Spaced Complexity - Companion for LeetCode",
-  "description": "Practice LeetCode interview problems from NeetCode 150, Blind 75 and Grind 169, then review missed ones with spaced repetition.",
+  "description": "Practice LeetCode from NeetCode 150, Blind 75, Grind 169 or your own lists, then review missed problems with spaced repetition.",
   "action": {
     "default_popup": "index.html",
     "default_icon": {
