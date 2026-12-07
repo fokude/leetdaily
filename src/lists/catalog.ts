@@ -33,7 +33,11 @@ const known = new Map<string, ProblemLink>();
 for (const list of Object.values(problems)) {
   for (const p of list) {
     const slug = slugOf(p.leetcode);
-    known.set(slug, { slug, leetcode: p.leetcode, neetcode: p.neetcode });
+    known.set(slug, {
+      slug,
+      leetcode: p.leetcode,
+      neetcode: neetcodeUrlFor(slug),
+    });
   }
 }
 
