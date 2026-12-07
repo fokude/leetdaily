@@ -30,7 +30,9 @@ export function NewListForm({ onCreate }: NewListFormProps) {
       <textarea
         className="dash-input"
         rows={6}
-        placeholder="Paste LeetCode URLs or slugs, one per line"
+        placeholder={
+          "Paste LeetCode URLs or slugs, one per line:\nhttps://leetcode.com/problems/two-sum/\nvalid-palindrome\nlru-cache"
+        }
         data-testid="list_input"
         value={input}
         onChange={(e) => setInput(e.target.value)}
