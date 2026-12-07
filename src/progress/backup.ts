@@ -1,5 +1,9 @@
 import { ProblemList } from "../lists/builtin";
-import { Settings, isValidIntervals } from "../settings/settings";
+import {
+  Settings,
+  isValidIntervals,
+  sanitizeSettings,
+} from "../settings/settings";
 import { ProgressMap } from "./records";
 
 export interface Backup {
@@ -48,10 +52,14 @@ const isList = (v: unknown): boolean => {
   );
 };
 
-const isSettings = (v: unknown): v is Settings => {
+const isSettings = (v: unknown): boolean => {
   if (typeof v !== "object" || v === null) return false;
   const s = v as Record<string, unknown>;
-  return typeof s.activeRecall === "boolean" && isValidIntervals(s.intervals);
+  return (
+    typeof s.activeRecall === "boolean" &&
+    (s.skipSolved === undefined || typeof s.skipSolved === "boolean") &&
+    isValidIntervals(s.intervals)
+  );
 };
 
 /** Throws if the text is not a valid backup. */
@@ -80,6 +88,6 @@ export const parseBackup = (text: string): Backup => {
       slugs,
       builtIn: false,
     })),
-    ...(data.settings ? { settings: data.settings as Settings } : {}),
+    ...(data.settings ? { settings: sanitizeSettings(data.settings) } : {}),
   };
 };

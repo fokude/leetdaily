@@ -6,6 +6,8 @@ export const MAX_INTERVAL_DAYS = 365;
 
 export interface Settings {
   activeRecall: boolean;
+  /** Prefer unsolved problems when clicking Go; falls back to all once complete. */
+  skipSolved: boolean;
   /** Days until next review at each stage; length is reviews needed to clear. */
   intervals: number[];
 }
@@ -24,6 +26,7 @@ export const INTERVAL_PRESETS: IntervalPreset[] = [
 
 export const DEFAULT_SETTINGS: Settings = {
   activeRecall: true,
+  skipSolved: true,
   intervals: [2, 5, 14, 30],
 };
 
@@ -43,6 +46,7 @@ export const sanitizeSettings = (raw: unknown): Settings => {
   if (typeof raw !== "object" || raw === null) {
     return {
       activeRecall: DEFAULT_SETTINGS.activeRecall,
+      skipSolved: DEFAULT_SETTINGS.skipSolved,
       intervals: [...DEFAULT_SETTINGS.intervals],
     };
   }
@@ -52,6 +56,10 @@ export const sanitizeSettings = (raw: unknown): Settings => {
       typeof obj.activeRecall === "boolean"
         ? obj.activeRecall
         : DEFAULT_SETTINGS.activeRecall,
+    skipSolved:
+      typeof obj.skipSolved === "boolean"
+        ? obj.skipSolved
+        : DEFAULT_SETTINGS.skipSolved,
     intervals: isValidIntervals(obj.intervals)
       ? [...obj.intervals]
       : [...DEFAULT_SETTINGS.intervals],

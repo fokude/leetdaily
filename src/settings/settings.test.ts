@@ -15,9 +15,14 @@ describe("settings", () => {
   });
 
   test("saveSettings and loadSettings round-trip", async () => {
-    await saveSettings({ activeRecall: false, intervals: [1, 2, 4] });
+    await saveSettings({
+      activeRecall: false,
+      skipSolved: false,
+      intervals: [1, 2, 4],
+    });
     expect(await loadSettings()).toEqual({
       activeRecall: false,
+      skipSolved: false,
       intervals: [1, 2, 4],
     });
   });
@@ -26,6 +31,7 @@ describe("settings", () => {
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(sanitizeSettings({ activeRecall: false })).toEqual({
       activeRecall: false,
+      skipSolved: true,
       intervals: DEFAULT_SETTINGS.intervals,
     });
     expect(sanitizeSettings({ activeRecall: "yes", intervals: [] })).toEqual(

@@ -34,4 +34,21 @@ describe("pickRandomSlug", () => {
       ]).toContain(slug);
     }
   });
+
+  test("prefers unsolved problems when skipSolved is enabled and falls back once all are solved", () => {
+    const solved = { solved: true, box: 0, last: 1, due: 0 };
+    const partialProgress = { a: solved, b: solved };
+    for (let i = 0; i < 10; i++) {
+      expect(pickRandomSlug(custom, Category.ALL, partialProgress, true)).toBe(
+        "c",
+      );
+    }
+
+    const allSolved = { a: solved, b: solved, c: solved };
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    expect(pickRandomSlug(custom, Category.ALL, allSolved, true)).toBe("a");
+    expect(pickRandomSlug(custom, Category.ALL, partialProgress, false)).toBe(
+      "a",
+    );
+  });
 });

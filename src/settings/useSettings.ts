@@ -11,7 +11,7 @@ import {
 
 export const useSettings = () => {
   const [settings, setSettings] = useState<Settings>(() => ({
-    activeRecall: DEFAULT_SETTINGS.activeRecall,
+    ...DEFAULT_SETTINGS,
     intervals: [...DEFAULT_SETTINGS.intervals],
   }));
   const ref = useRef<Settings>(settings);

@@ -39,7 +39,11 @@ describe("badge", () => {
   test("updateBadge clears the badge when active recall is disabled", async () => {
     const missed = applyRating(undefined, "missed", today() - 5);
     await saveProgress({ "two-sum": missed }, ["two-sum"]);
-    await saveSettings({ activeRecall: false, intervals: [2, 5, 14, 30] });
+    await saveSettings({
+      activeRecall: false,
+      skipSolved: true,
+      intervals: [2, 5, 14, 30],
+    });
 
     await updateBadge();
 

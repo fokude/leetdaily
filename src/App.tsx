@@ -106,7 +106,11 @@ function App() {
   };
 
   const open150 = async () => {
-    openProblem(problemFromSlug(pickRandomSlug(active, category)));
+    openProblem(
+      problemFromSlug(
+        pickRandomSlug(active, category, progress, settings.skipSolved),
+      ),
+    );
   };
 
   const openRevisit = () => {

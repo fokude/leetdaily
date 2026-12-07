@@ -41,7 +41,11 @@ describe("backup", () => {
   });
 
   test("round-trips settings when present and rejects malformed settings", () => {
-    const settings = { activeRecall: false, intervals: [1, 2, 4] };
+    const settings = {
+      activeRecall: false,
+      skipSolved: false,
+      intervals: [1, 2, 4],
+    };
     expect(parseBackup(serializeBackup(progress, lists, settings))).toEqual({
       progress,
       lists,

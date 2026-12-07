@@ -144,6 +144,25 @@ export function SettingsCard({
 
         <div className="dash-setting-row">
           <div>
+            <p className="dash-setting-title">Skip solved problems</p>
+            <p className="muted">
+              Prefer unsolved problems when clicking Go. Falls back to all
+              problems once a list is complete.
+            </p>
+          </div>
+          <label className="switch">
+            <input
+              type="checkbox"
+              data-testid="skip_solved_toggle"
+              checked={settings.skipSolved}
+              onChange={(e) => onUpdate({ skipSolved: e.target.checked })}
+            />
+            <span className="slider round"></span>
+          </label>
+        </div>
+
+        <div className="dash-setting-row">
+          <div>
             <p className="dash-setting-title">Active recall</p>
             <p className="muted">
               Ask for ratings in the popup and schedule missed or shaky problems
