@@ -206,7 +206,20 @@ body {
 
 .dash-footer {
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
+}
+
+.dash-footer a {
+  color: var(--text-muted);
+  opacity: 0.75;
+  transition:
+    color var(--transition),
+    opacity var(--transition);
+}
+
+.dash-footer a:hover {
+  color: var(--text-main);
+  opacity: 1;
 }
 
 .dash-form {

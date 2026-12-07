@@ -285,24 +285,28 @@ h1.app-title {
 .footer-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
+  gap: 5px;
+  font-size: 0.7rem;
   font-weight: 500;
   color: var(--text-muted) !important;
+  opacity: 0.72;
   text-decoration: none !important;
   cursor: pointer;
-  transition: color var(--transition);
-  padding: 4px 8px;
+  transition:
+    color var(--transition),
+    opacity var(--transition);
+  padding: 2px 6px;
   border-radius: var(--radius-sm);
 }
 
 .footer-link:hover {
   color: var(--text-main) !important;
+  opacity: 1;
 }
 
 .footer-link svg {
-  width: 13px;
-  height: 13px;
+  width: 11px;
+  height: 11px;
   fill: currentColor;
 }
 
