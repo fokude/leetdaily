@@ -29,6 +29,11 @@ export const useLists = () => {
     return id;
   };
 
+  const updateList = async (id: string, name: string, slugs: string[]) => {
+    await saveCustomList({ id, name, slugs, builtIn: false });
+    await reload();
+  };
+
   const removeList = async (id: string) => {
     await deleteCustomList(id);
     await reload();
@@ -43,6 +48,7 @@ export const useLists = () => {
     lists: [...BUILT_IN_LISTS, ...custom],
     custom,
     addList,
+    updateList,
     removeList,
     replaceCustom,
   };

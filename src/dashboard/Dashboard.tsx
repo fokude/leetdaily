@@ -18,6 +18,7 @@ import { useProgress } from "../progress/useProgress";
 import { useSettings } from "../settings/useSettings";
 import { useStreak } from "../streak/useStreak";
 import { DeleteListModal } from "./DeleteListModal";
+import { EditListModal } from "./EditListModal";
 import { NewListForm } from "./NewListForm";
 import { ProblemLink } from "./ProblemLink";
 import { RevisitQueue } from "./RevisitQueue";
@@ -30,11 +31,13 @@ function Dashboard() {
   const { progress, loaded, update, replaceAll } = useProgress();
   const { settings, updateSettings, replaceSettings } = useSettings();
   const streak = useStreak();
-  const { lists, custom, addList, removeList, replaceCustom } = useLists();
+  const { lists, custom, addList, updateList, removeList, replaceCustom } =
+    useLists();
   const { active: list, setActiveId } = useActiveList(lists);
   const [creating, setCreating] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [message, setMessage] = useState("");
+  const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -106,6 +109,16 @@ function Dashboard() {
       setActiveId(id);
       setCreating(false);
       setMessage(`Created ${name}.`);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not save list.");
+    }
+  };
+
+  const saveEditedList = async (name: string, slugs: string[]) => {
+    try {
+      await updateList(list.id, name, slugs);
+      setEditing(false);
+      setMessage(`Saved ${name}.`);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Could not save list.");
     }
@@ -230,17 +243,29 @@ function Dashboard() {
           <strong data-testid="list_progress">
             {solvedInList} / {list.slugs.length} solved
           </strong>
-          <select
-            className="dash-select"
-            value={filter}
-            data-testid="filter_select"
-            onChange={(e) => setFilter(e.target.value as Filter)}
-          >
-            <option value="all">All</option>
-            <option value="unsolved">Unsolved</option>
-            <option value="solved">Solved</option>
-            <option value="queued">In revisit queue</option>
-          </select>
+          <div className="dash-actions">
+            {!list.builtIn && (
+              <button
+                type="button"
+                className="dash-btn"
+                data-testid="edit_list_button"
+                onClick={() => setEditing(true)}
+              >
+                Edit
+              </button>
+            )}
+            <select
+              className="dash-select"
+              value={filter}
+              data-testid="filter_select"
+              onChange={(e) => setFilter(e.target.value as Filter)}
+            >
+              <option value="all">All</option>
+              <option value="unsolved">Unsolved</option>
+              <option value="solved">Solved</option>
+              <option value="queued">In revisit queue</option>
+            </select>
+          </div>
         </div>
         <div className="dash-bar">
           <div className="dash-bar-fill" style={{ width: `${percent}%` }} />
@@ -359,6 +384,14 @@ function Dashboard() {
           settings={settings}
           onUpdate={updateSettings}
           onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      {editing && !list.builtIn && (
+        <EditListModal
+          list={list}
+          onCancel={() => setEditing(false)}
+          onSave={saveEditedList}
         />
       )}
 

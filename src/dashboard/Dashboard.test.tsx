@@ -116,6 +116,44 @@ describe("Dashboard", () => {
     expect(screen.getByTestId("row_lru-cache")).toBeInTheDocument();
   });
 
+  test("edits a custom list name and problems with live diff preview", async () => {
+    render(<Dashboard />);
+
+    expect(screen.queryByTestId("edit_list_button")).not.toBeInTheDocument();
+
+    await userEvent.click(await screen.findByTestId("new_list_button"));
+    await userEvent.type(screen.getByTestId("list_name"), "Axon");
+    await userEvent.type(
+      screen.getByTestId("list_input"),
+      "two-sum{enter}lru-cache",
+    );
+    await userEvent.click(screen.getByTestId("create_list_button"));
+
+    await userEvent.click(await screen.findByTestId("edit_list_button"));
+    const nameInput = screen.getByTestId("edit_list_name");
+    const slugsInput = screen.getByTestId("edit_list_input");
+    await userEvent.clear(nameInput);
+    await userEvent.type(nameInput, "Axon Onsite");
+    await userEvent.clear(slugsInput);
+    await userEvent.type(
+      slugsInput,
+      "two-sum{enter}valid-palindrome{enter}min-stack",
+    );
+
+    expect(screen.getByTestId("edit_list_preview")).toHaveTextContent(
+      "3 problems (+2 added, 1 removed)",
+    );
+
+    await userEvent.click(screen.getByTestId("edit_list_save"));
+
+    expect(screen.queryByTestId("edit_list_modal")).not.toBeInTheDocument();
+    expect(await screen.findByTestId("list_progress")).toHaveTextContent(
+      "0 / 3 solved",
+    );
+    expect(screen.getByTestId("row_min-stack")).toBeInTheDocument();
+    expect(screen.queryByTestId("row_lru-cache")).not.toBeInTheDocument();
+  });
+
   test("deleting a custom list keeps problem progress", async () => {
     await saveProgress(
       { "two-sum": applyRating(undefined, "nailed", today()) },
