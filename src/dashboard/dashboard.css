@@ -293,16 +293,22 @@ body {
 
 .dash-intervals {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+.dash-interval-arrow {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  user-select: none;
 }
 
 .dash-interval-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
+  gap: 2px;
+  padding: 4px 6px 4px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   background: var(--bg-input);
@@ -310,14 +316,22 @@ body {
 }
 
 .dash-interval-input {
-  width: 48px;
+  width: 34px;
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: center;
   border: none;
   background: transparent;
   color: var(--text-main);
+  -moz-appearance: textfield;
+}
+
+.dash-interval-input::-webkit-inner-spin-button,
+.dash-interval-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .dash-interval-input:focus {
@@ -356,15 +370,49 @@ body {
 
 .dash-modal {
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 20px;
   max-width: 420px;
   width: 100%;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
+  gap: 14px;
+}
+
+.dash-modal-wide {
+  max-width: 500px;
+}
+
+.dash-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
+}
+
+.dash-modal-close {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+.dash-modal-close:hover {
+  background: var(--secondary);
+  color: var(--text-main);
 }
 
 .dash-modal h2 {

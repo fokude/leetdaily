@@ -169,8 +169,11 @@ describe("Dashboard", () => {
   test("toggling active recall off disables queue actions and dims revisit section", async () => {
     render(<Dashboard />);
 
-    await userEvent.click(await screen.findByTestId("active_recall_toggle"));
+    await userEvent.click(await screen.findByTestId("settings_button"));
+    await userEvent.click(screen.getByTestId("active_recall_toggle"));
+    await userEvent.click(screen.getByTestId("settings_close"));
 
+    expect(screen.queryByTestId("settings_card")).not.toBeInTheDocument();
     expect(screen.getByTestId("revisit_section")).toHaveClass(
       "dash-card-disabled",
     );
@@ -188,11 +191,18 @@ describe("Dashboard", () => {
     const table = await screen.findByTestId("queue_table");
     expect(within(table).getByText("1 / 4")).toBeInTheDocument();
 
+    await userEvent.click(screen.getByTestId("settings_button"));
     await userEvent.click(screen.getByTestId("preset_cram"));
+    expect(screen.getByTestId("schedule_summary")).toHaveTextContent(
+      "3 review stages to clear from the queue",
+    );
     expect(within(table).getByText("1 / 3")).toBeInTheDocument();
 
     await userEvent.click(screen.getByTestId("add_interval"));
     expect(within(table).getByText("1 / 4")).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByTestId("settings_card")).not.toBeInTheDocument();
   });
 
   test("reset all progress clears solved marks and queue across all lists", async () => {

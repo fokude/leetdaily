@@ -19,7 +19,7 @@ export interface IntervalPreset {
 export const INTERVAL_PRESETS: IntervalPreset[] = [
   { id: "cram", label: "Cram", intervals: [1, 2, 4] },
   { id: "default", label: "Default", intervals: [2, 5, 14, 30] },
-  { id: "relaxed", label: "Relaxed", intervals: [1, 3, 7, 14, 30] },
+  { id: "thorough", label: "Thorough", intervals: [1, 3, 7, 14, 30] },
 ];
 
 export const DEFAULT_SETTINGS: Settings = {
