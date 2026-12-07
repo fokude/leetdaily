@@ -328,6 +328,35 @@ body {
   flex-shrink: 0;
 }
 
+.dash-mode-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  flex-shrink: 0;
+}
+
+.dash-mode-btn {
+  padding: 4px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+.dash-mode-btn.active {
+  background: var(--primary);
+  color: var(--text-inverse);
+}
+
 .dash-schedule {
   display: flex;
   flex-direction: column;

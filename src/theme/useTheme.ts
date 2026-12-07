@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { onStorageChange } from "../storage/storage";
 import {
+  PaletteId,
   Theme,
+  ThemeMode,
   applyTheme,
-  getPreferredThemeForMode,
+  getPaletteForTheme,
   getTheme,
   isDarkTheme,
   isThemeKey,
   loadSyncedTheme,
   onThemeChange,
+  oppositeModeTheme,
   saveTheme,
+  themeForPalette,
 } from "./theme";
 
 export const useTheme = () => {
@@ -21,11 +25,25 @@ export const useTheme = () => {
     saveTheme(next);
   }, []);
 
+  const palette = getPaletteForTheme(theme);
+  const mode: ThemeMode = isDarkTheme(theme) ? "dark" : "light";
+
+  const setPalette = useCallback(
+    (paletteId: PaletteId) => {
+      setTheme(themeForPalette(paletteId, mode));
+    },
+    [mode, setTheme],
+  );
+
+  const setMode = useCallback(
+    (nextMode: ThemeMode) => {
+      setTheme(themeForPalette(palette.id, nextMode));
+    },
+    [palette.id, setTheme],
+  );
+
   const toggleTheme = useCallback(() => {
-    const next = getPreferredThemeForMode(
-      isDarkTheme(theme) ? "light" : "dark",
-    );
-    setTheme(next);
+    setTheme(oppositeModeTheme(theme));
   }, [theme, setTheme]);
 
   useEffect(() => {
@@ -46,5 +64,14 @@ export const useTheme = () => {
     };
   }, []);
 
-  return { theme, isDark: isDarkTheme(theme), setTheme, toggleTheme };
+  return {
+    theme,
+    palette,
+    mode,
+    isDark: mode === "dark",
+    setTheme,
+    setPalette,
+    setMode,
+    toggleTheme,
+  };
 };

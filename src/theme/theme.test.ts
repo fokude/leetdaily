@@ -1,28 +1,36 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import {
-  getPreferredThemeForMode,
+  getPaletteForTheme,
   getTheme,
   isDarkTheme,
+  normalizeTheme,
+  oppositeModeTheme,
   saveTheme,
+  themeForPalette,
 } from "./theme";
 
 describe("theme", () => {
   beforeEach(() => localStorage.clear());
 
-  test("defaults to light and falls back safely on unknown stored values", () => {
+  test("defaults to light, migrates legacy mars to redshift, and falls back safely", () => {
     expect(getTheme()).toBe("light");
+    expect(normalizeTheme("mars")).toBe("redshift");
     localStorage.setItem("theme", "unknown");
     expect(getTheme()).toBe("light");
   });
 
-  test("remembers preferred light and dark themes separately", () => {
-    saveTheme("matcha");
-    saveTheme("mars");
+  test("every palette pairs its own light and dark themes cleanly", () => {
+    expect(oppositeModeTheme("light")).toBe("dark");
+    expect(oppositeModeTheme("dark")).toBe("light");
+    expect(oppositeModeTheme("matcha")).toBe("matcha-dark");
+    expect(oppositeModeTheme("matcha-dark")).toBe("matcha");
+    expect(oppositeModeTheme("blossom")).toBe("blossom-dark");
+    expect(oppositeModeTheme("redshift-light")).toBe("redshift");
+    expect(oppositeModeTheme("nebula-light")).toBe("nebula");
 
-    expect(getTheme()).toBe("mars");
-    expect(isDarkTheme("mars")).toBe(true);
-    expect(isDarkTheme("matcha")).toBe(false);
-    expect(getPreferredThemeForMode("light")).toBe("matcha");
-    expect(getPreferredThemeForMode("dark")).toBe("mars");
+    saveTheme(themeForPalette("nebula", "dark"));
+    expect(getTheme()).toBe("nebula");
+    expect(getPaletteForTheme("nebula").id).toBe("nebula");
+    expect(isDarkTheme("nebula")).toBe(true);
   });
 });

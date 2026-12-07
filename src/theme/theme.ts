@@ -1,91 +1,147 @@
 import { storageGet, storageSet } from "../storage/storage";
 
-export type Theme = "light" | "matcha" | "blossom" | "dark" | "mars";
 export type ThemeMode = "light" | "dark";
+export type PaletteId =
+  | "orbital"
+  | "matcha"
+  | "blossom"
+  | "redshift"
+  | "nebula";
 
-export interface ThemeOption {
+export type Theme =
+  | "light"
+  | "dark"
+  | "matcha"
+  | "matcha-dark"
+  | "blossom"
+  | "blossom-dark"
+  | "redshift-light"
+  | "redshift"
+  | "nebula-light"
+  | "nebula";
+
+export interface ThemeVariant {
   id: Theme;
-  label: string;
   mode: ThemeMode;
   bg: string;
   accent: string;
 }
 
-export const THEMES: ThemeOption[] = [
+export interface PaletteOption {
+  id: PaletteId;
+  label: string;
+  light: ThemeVariant;
+  dark: ThemeVariant;
+}
+
+export const PALETTES: PaletteOption[] = [
   {
-    id: "light",
+    id: "orbital",
     label: "Orbital",
-    mode: "light",
-    bg: "#f6f8fb",
-    accent: "#2b8ce6",
+    light: { id: "light", mode: "light", bg: "#f6f8fb", accent: "#2b8ce6" },
+    dark: { id: "dark", mode: "dark", bg: "#0c0f14", accent: "#60b2ff" },
   },
   {
     id: "matcha",
     label: "Matcha",
-    mode: "light",
-    bg: "#f3f5f0",
-    accent: "#6e8765",
+    light: { id: "matcha", mode: "light", bg: "#f3f5f0", accent: "#6e8765" },
+    dark: {
+      id: "matcha-dark",
+      mode: "dark",
+      bg: "#131712",
+      accent: "#8fae84",
+    },
   },
   {
     id: "blossom",
     label: "Blossom",
-    mode: "light",
-    bg: "#fdf7f9",
-    accent: "#d96b94",
+    light: { id: "blossom", mode: "light", bg: "#fdf7f9", accent: "#d96b94" },
+    dark: {
+      id: "blossom-dark",
+      mode: "dark",
+      bg: "#141013",
+      accent: "#ee8eb2",
+    },
   },
   {
-    id: "dark",
-    label: "Deep Space",
-    mode: "dark",
-    bg: "#0c0f14",
-    accent: "#60b2ff",
+    id: "redshift",
+    label: "Red Shift",
+    light: {
+      id: "redshift-light",
+      mode: "light",
+      bg: "#fbf6f5",
+      accent: "#d9534f",
+    },
+    dark: { id: "redshift", mode: "dark", bg: "#0f0c0d", accent: "#ef6461" },
   },
   {
-    id: "mars",
-    label: "Mars",
-    mode: "dark",
-    bg: "#0f0c0d",
-    accent: "#ef6461",
+    id: "nebula",
+    label: "Nebula",
+    light: {
+      id: "nebula-light",
+      mode: "light",
+      bg: "#f7f6fc",
+      accent: "#7c68ee",
+    },
+    dark: { id: "nebula", mode: "dark", bg: "#0e0d15", accent: "#a494ff" },
   },
 ];
 
 export const THEME_KEY = "theme";
-const LAST_LIGHT_KEY = "theme:light";
-const LAST_DARK_KEY = "theme:dark";
 const THEME_EVENT = "spaced-complexity:theme";
 
-const THEME_IDS = new Set<string>(THEMES.map((t) => t.id));
+const LEGACY_MAP: Record<string, Theme> = {
+  mars: "redshift",
+};
+
+const ALL_VARIANTS = new Map<
+  Theme,
+  { palette: PaletteOption; variant: ThemeVariant }
+>();
+for (const palette of PALETTES) {
+  ALL_VARIANTS.set(palette.light.id, { palette, variant: palette.light });
+  ALL_VARIANTS.set(palette.dark.id, { palette, variant: palette.dark });
+}
+
+export const normalizeTheme = (v: unknown): Theme => {
+  if (typeof v !== "string") return "light";
+  const mapped = LEGACY_MAP[v] ?? v;
+  return ALL_VARIANTS.has(mapped as Theme) ? (mapped as Theme) : "light";
+};
 
 export const isTheme = (v: unknown): v is Theme =>
-  typeof v === "string" && THEME_IDS.has(v);
+  typeof v === "string" && ALL_VARIANTS.has(v as Theme);
 
 export const isThemeKey = (key: string): boolean => key === THEME_KEY;
 
-export const getThemeOption = (theme: Theme): ThemeOption =>
-  THEMES.find((t) => t.id === theme) ?? THEMES[0];
+export const getPaletteForTheme = (theme: Theme): PaletteOption =>
+  ALL_VARIANTS.get(theme)?.palette ?? PALETTES[0];
+
+export const getThemeOption = (theme: Theme): ThemeVariant =>
+  ALL_VARIANTS.get(theme)?.variant ?? PALETTES[0].light;
 
 export const isDarkTheme = (theme: Theme): boolean =>
   getThemeOption(theme).mode === "dark";
 
+export const themeForPalette = (
+  paletteId: PaletteId,
+  mode: ThemeMode,
+): Theme => {
+  const palette = PALETTES.find((p) => p.id === paletteId) ?? PALETTES[0];
+  return palette[mode].id;
+};
+
+export const oppositeModeTheme = (theme: Theme): Theme => {
+  const palette = getPaletteForTheme(theme);
+  return isDarkTheme(theme) ? palette.light.id : palette.dark.id;
+};
+
 export const getTheme = (): Theme => {
   try {
-    const raw = localStorage.getItem(THEME_KEY);
-    return isTheme(raw) ? raw : "light";
+    return normalizeTheme(localStorage.getItem(THEME_KEY));
   } catch {
     return "light";
   }
-};
-
-export const getPreferredThemeForMode = (mode: ThemeMode): Theme => {
-  try {
-    const raw = localStorage.getItem(
-      mode === "dark" ? LAST_DARK_KEY : LAST_LIGHT_KEY,
-    );
-    if (isTheme(raw) && getThemeOption(raw).mode === mode) return raw;
-  } catch {
-    // fall through to default
-  }
-  return mode === "dark" ? "dark" : "light";
 };
 
 export const applyTheme = (theme: Theme) => {
@@ -93,27 +149,25 @@ export const applyTheme = (theme: Theme) => {
 };
 
 export const saveTheme = (theme: Theme) => {
-  const mode = getThemeOption(theme).mode;
+  const clean = normalizeTheme(theme);
   try {
-    localStorage.setItem(THEME_KEY, theme);
-    localStorage.setItem(
-      mode === "dark" ? LAST_DARK_KEY : LAST_LIGHT_KEY,
-      theme,
-    );
+    localStorage.setItem(THEME_KEY, clean);
   } catch {
     // preference just won't persist locally
   }
-  void storageSet({ [THEME_KEY]: theme }).catch(() => {});
+  void storageSet({ [THEME_KEY]: clean }).catch(() => {});
   if (typeof window !== "undefined") {
     window.dispatchEvent(
-      new CustomEvent<Theme>(THEME_EVENT, { detail: theme }),
+      new CustomEvent<Theme>(THEME_EVENT, { detail: clean }),
     );
   }
 };
 
 export const loadSyncedTheme = async (): Promise<Theme> => {
   const res = await storageGet<unknown>([THEME_KEY]);
-  return isTheme(res[THEME_KEY]) ? res[THEME_KEY] : getTheme();
+  return res[THEME_KEY] !== undefined
+    ? normalizeTheme(res[THEME_KEY])
+    : getTheme();
 };
 
 export const onThemeChange = (
@@ -121,11 +175,10 @@ export const onThemeChange = (
 ): (() => void) => {
   if (typeof window === "undefined") return () => {};
   const onCustom = (e: Event) => {
-    const next = (e as CustomEvent<Theme>).detail;
-    if (isTheme(next)) callback(next);
+    callback(normalizeTheme((e as CustomEvent<Theme>).detail));
   };
   const onStorage = (e: StorageEvent) => {
-    if (e.key === THEME_KEY && isTheme(e.newValue)) callback(e.newValue);
+    if (e.key === THEME_KEY && e.newValue) callback(normalizeTheme(e.newValue));
   };
   window.addEventListener(THEME_EVENT, onCustom);
   window.addEventListener("storage", onStorage);

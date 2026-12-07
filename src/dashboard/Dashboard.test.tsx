@@ -243,22 +243,25 @@ describe("Dashboard", () => {
     expect(localStorage.getItem("theme")).toBe("dark");
   });
 
-  test("settings theme picker selects curated themes and sun/moon flips between last light and dark", async () => {
+  test("settings theme picker selects paired palettes and sun/moon flips light and dark within the palette", async () => {
     render(<Dashboard />);
 
     await userEvent.click(await screen.findByTestId("settings_button"));
-    await userEvent.click(screen.getByTestId("theme_matcha"));
+    await userEvent.click(screen.getByTestId("palette_matcha"));
     expect(document.documentElement.dataset.theme).toBe("matcha");
 
-    await userEvent.click(screen.getByTestId("theme_mars"));
-    expect(document.documentElement.dataset.theme).toBe("mars");
+    await userEvent.click(screen.getByTestId("mode_dark"));
+    expect(document.documentElement.dataset.theme).toBe("matcha-dark");
+
+    await userEvent.click(screen.getByTestId("palette_redshift"));
+    expect(document.documentElement.dataset.theme).toBe("redshift");
 
     await userEvent.click(screen.getByTestId("settings_close"));
     await userEvent.click(screen.getByTestId("theme_toggle"));
-    expect(document.documentElement.dataset.theme).toBe("matcha");
+    expect(document.documentElement.dataset.theme).toBe("redshift-light");
 
     await userEvent.click(screen.getByTestId("theme_toggle"));
-    expect(document.documentElement.dataset.theme).toBe("mars");
+    expect(document.documentElement.dataset.theme).toBe("redshift");
   });
 
   test("header shows the current streak and the best", async () => {

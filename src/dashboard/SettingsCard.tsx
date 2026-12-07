@@ -5,7 +5,7 @@ import {
   MAX_INTERVAL_DAYS,
   Settings,
 } from "../settings/settings";
-import { THEMES } from "../theme/theme";
+import { PALETTES } from "../theme/theme";
 import { useTheme } from "../theme/useTheme";
 
 interface SettingsCardProps {
@@ -22,7 +22,7 @@ export function SettingsCard({
   onUpdate,
   onClose,
 }: SettingsCardProps) {
-  const { theme, setTheme } = useTheme();
+  const { palette, mode, setPalette, setMode } = useTheme();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -83,33 +83,59 @@ export function SettingsCard({
         </div>
 
         <div className="dash-theme-section">
-          <div>
-            <p className="dash-setting-title">Theme</p>
-            <p className="muted">
-              The sun/moon button switches between your last light and dark
-              themes.
-            </p>
+          <div className="dash-setting-row">
+            <div>
+              <p className="dash-setting-title">Theme</p>
+              <p className="muted">
+                Every palette has a paired light and dark mode.
+              </p>
+            </div>
+            <div
+              className="dash-mode-toggle"
+              role="group"
+              aria-label="Appearance mode"
+            >
+              <button
+                type="button"
+                data-testid="mode_light"
+                aria-pressed={mode === "light"}
+                className={`dash-mode-btn ${mode === "light" ? "active" : ""}`}
+                onClick={() => setMode("light")}
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                data-testid="mode_dark"
+                aria-pressed={mode === "dark"}
+                className={`dash-mode-btn ${mode === "dark" ? "active" : ""}`}
+                onClick={() => setMode("dark")}
+              >
+                Dark
+              </button>
+            </div>
           </div>
           <div className="dash-themes">
-            {THEMES.map((t) => {
-              const active = theme === t.id;
+            {PALETTES.map((p) => {
+              const active = palette.id === p.id;
+              const variant = p[mode];
               return (
                 <button
-                  key={t.id}
+                  key={p.id}
                   type="button"
-                  data-testid={`theme_${t.id}`}
+                  data-testid={`palette_${p.id}`}
                   aria-pressed={active}
                   className={`dash-theme-pill ${active ? "active" : ""}`}
-                  onClick={() => setTheme(t.id)}
+                  onClick={() => setPalette(p.id)}
                 >
                   <span
                     className="dash-theme-swatch"
                     style={{
-                      background: `linear-gradient(135deg, ${t.bg} 50%, ${t.accent} 50%)`,
+                      background: `linear-gradient(135deg, ${variant.bg} 50%, ${variant.accent} 50%)`,
                     }}
                     aria-hidden="true"
                   />
-                  <span>{t.label}</span>
+                  <span>{p.label}</span>
                 </button>
               );
             })}
