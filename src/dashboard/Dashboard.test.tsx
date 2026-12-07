@@ -243,6 +243,24 @@ describe("Dashboard", () => {
     expect(localStorage.getItem("theme")).toBe("dark");
   });
 
+  test("settings theme picker selects curated themes and sun/moon flips between last light and dark", async () => {
+    render(<Dashboard />);
+
+    await userEvent.click(await screen.findByTestId("settings_button"));
+    await userEvent.click(screen.getByTestId("theme_matcha"));
+    expect(document.documentElement.dataset.theme).toBe("matcha");
+
+    await userEvent.click(screen.getByTestId("theme_mars"));
+    expect(document.documentElement.dataset.theme).toBe("mars");
+
+    await userEvent.click(screen.getByTestId("settings_close"));
+    await userEvent.click(screen.getByTestId("theme_toggle"));
+    expect(document.documentElement.dataset.theme).toBe("matcha");
+
+    await userEvent.click(screen.getByTestId("theme_toggle"));
+    expect(document.documentElement.dataset.theme).toBe("mars");
+  });
+
   test("header shows the current streak and the best", async () => {
     const day = today();
     localStorage.setItem(

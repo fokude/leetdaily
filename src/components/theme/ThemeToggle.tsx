@@ -6,8 +6,7 @@ interface IThemeToggleProps {
 
 /** Moon in light mode, sun in dark mode. Styling comes from the page. */
 const ThemeToggle = ({ className = "" }: IThemeToggleProps) => {
-  const { theme, toggleTheme } = useTheme();
-  const isDark = theme === "dark";
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <button

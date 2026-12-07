@@ -5,6 +5,8 @@ import {
   MAX_INTERVAL_DAYS,
   Settings,
 } from "../settings/settings";
+import { THEMES } from "../theme/theme";
+import { useTheme } from "../theme/useTheme";
 
 interface SettingsCardProps {
   settings: Settings;
@@ -20,6 +22,8 @@ export function SettingsCard({
   onUpdate,
   onClose,
 }: SettingsCardProps) {
+  const { theme, setTheme } = useTheme();
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -76,6 +80,40 @@ export function SettingsCard({
           >
             ×
           </button>
+        </div>
+
+        <div className="dash-theme-section">
+          <div>
+            <p className="dash-setting-title">Theme</p>
+            <p className="muted">
+              The sun/moon button switches between your last light and dark
+              themes.
+            </p>
+          </div>
+          <div className="dash-themes">
+            {THEMES.map((t) => {
+              const active = theme === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  data-testid={`theme_${t.id}`}
+                  aria-pressed={active}
+                  className={`dash-theme-pill ${active ? "active" : ""}`}
+                  onClick={() => setTheme(t.id)}
+                >
+                  <span
+                    className="dash-theme-swatch"
+                    style={{
+                      background: `linear-gradient(135deg, ${t.bg} 50%, ${t.accent} 50%)`,
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="dash-setting-row">

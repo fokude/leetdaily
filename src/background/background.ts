@@ -1,6 +1,7 @@
 import LeetcodeEndpoint from "../leetcode/LeetcodeEndpoint";
 import { isProgressKey } from "../progress/store";
 import { isSettingsKey } from "../settings/settings";
+import { isThemeKey } from "../theme/theme";
 import { updateBadge } from "./badge";
 
 const REFRESH_ALARM = "refreshBadge";
@@ -17,7 +18,9 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (
     area === "sync" &&
-    Object.keys(changes).some((k) => isProgressKey(k) || isSettingsKey(k))
+    Object.keys(changes).some(
+      (k) => isProgressKey(k) || isSettingsKey(k) || isThemeKey(k),
+    )
   ) {
     updateBadge();
   }

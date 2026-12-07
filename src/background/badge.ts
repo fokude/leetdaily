@@ -1,6 +1,7 @@
 import { dueSlugs, today } from "../progress/records";
 import { loadProgress } from "../progress/store";
 import { loadSettings } from "../settings/settings";
+import { getThemeOption, loadSyncedTheme } from "../theme/theme";
 
 export const badgeText = (count: number): string =>
   count === 0 ? "" : count > 99 ? "99+" : String(count);
@@ -11,7 +12,13 @@ export const updateBadge = async (): Promise<void> => {
     await chrome.action.setBadgeText({ text: "" });
     return;
   }
-  const due = dueSlugs(await loadProgress(), today());
+  const [progress, theme] = await Promise.all([
+    loadProgress(),
+    loadSyncedTheme(),
+  ]);
+  const due = dueSlugs(progress, today());
   await chrome.action.setBadgeText({ text: badgeText(due.length) });
-  await chrome.action.setBadgeBackgroundColor({ color: "#2b8ce6" });
+  await chrome.action.setBadgeBackgroundColor({
+    color: getThemeOption(theme).accent,
+  });
 };
