@@ -6,10 +6,16 @@ import { parseListInput } from "../lists/parseList";
 interface EditListModalProps {
   list: ProblemList;
   onCancel: () => void;
+  onDelete: () => void;
   onSave: (name: string, slugs: string[]) => Promise<void>;
 }
 
-export function EditListModal({ list, onCancel, onSave }: EditListModalProps) {
+export function EditListModal({
+  list,
+  onCancel,
+  onDelete,
+  onSave,
+}: EditListModalProps) {
   const [name, setName] = useState(list.name);
   const [input, setInput] = useState(list.slugs.join("\n"));
 
@@ -95,24 +101,34 @@ export function EditListModal({ list, onCancel, onSave }: EditListModalProps) {
           . Max {MAX_SLUGS} per list.
         </p>
 
-        <div className="dash-modal-actions">
+        <div className="dash-modal-actions dash-modal-actions-split">
           <button
             type="button"
-            className="dash-btn"
-            data-testid="edit_list_cancel"
-            onClick={onCancel}
+            className="dash-link dash-link-danger"
+            data-testid="edit_list_delete"
+            onClick={onDelete}
           >
-            Cancel
+            Delete list
           </button>
-          <button
-            type="button"
-            className="dash-btn dash-btn-primary"
-            data-testid="edit_list_save"
-            disabled={!canSave}
-            onClick={handleSave}
-          >
-            Save changes
-          </button>
+          <div className="dash-actions">
+            <button
+              type="button"
+              className="dash-btn"
+              data-testid="edit_list_cancel"
+              onClick={onCancel}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="dash-btn dash-btn-primary"
+              data-testid="edit_list_save"
+              disabled={!canSave}
+              onClick={handleSave}
+            >
+              Save changes
+            </button>
+          </div>
         </div>
       </div>
     </div>

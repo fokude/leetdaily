@@ -531,6 +531,19 @@ body {
   margin-top: 4px;
 }
 
+.dash-modal-actions-split {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dash-link-danger {
+  color: var(--text-muted);
+}
+
+.dash-link-danger:hover {
+  color: #dc2626;
+}
+
 .dash-btn-primary {
   background: var(--primary);
   border-color: var(--primary);

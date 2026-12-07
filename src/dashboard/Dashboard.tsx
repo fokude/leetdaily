@@ -391,6 +391,10 @@ function Dashboard() {
         <EditListModal
           list={list}
           onCancel={() => setEditing(false)}
+          onDelete={() => {
+            setEditing(false);
+            setDeleting(true);
+          }}
           onSave={saveEditedList}
         />
       )}

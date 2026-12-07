@@ -152,6 +152,11 @@ describe("Dashboard", () => {
     );
     expect(screen.getByTestId("row_min-stack")).toBeInTheDocument();
     expect(screen.queryByTestId("row_lru-cache")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId("edit_list_button"));
+    await userEvent.click(screen.getByTestId("edit_list_delete"));
+    expect(screen.queryByTestId("edit_list_modal")).not.toBeInTheDocument();
+    expect(screen.getByTestId("delete_list_modal")).toBeInTheDocument();
   });
 
   test("deleting a custom list keeps problem progress", async () => {
