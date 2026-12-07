@@ -4,7 +4,13 @@ import { MAX_SLUGS } from "../lists/customStore";
 import { parseListInput } from "../lists/parseList";
 import { useActiveList } from "../lists/useActiveList";
 import { useLists } from "../lists/useLists";
-import { problemFromSlug, problemName } from "../lists/catalog";
+import {
+  getUseNeetCode,
+  problemFromSlug,
+  problemName,
+  problemUrl,
+  rememberOpened,
+} from "../lists/catalog";
 import { dueLabel, lastLabel } from "../progress/format";
 import { parseBackup, serializeBackup } from "../progress/backup";
 import {
@@ -22,25 +28,14 @@ import {
   MAX_INTERVAL_DAYS,
 } from "../settings/settings";
 import { useSettings } from "../settings/useSettings";
-import { storageSet } from "../storage/storage";
 import ThemeToggle from "../components/theme/ThemeToggle";
 import { useStreak } from "../streak/useStreak";
 import "./dashboard.css";
 
 type Filter = "all" | "unsolved" | "solved" | "queued";
 
-const LAST_OPENED_KEY = "lastOpened";
-
-const wantsNeetCode = () => localStorage.getItem("useNeetCode") === "true";
-
-const hrefFor = (slug: string): string => {
-  const p = problemFromSlug(slug);
-  return wantsNeetCode() && p.neetcode ? p.neetcode : p.leetcode;
-};
-
-// So the popup asks "how did it go?" when the user comes back to it.
-const rememberOpened = (slug: string) =>
-  storageSet({ [LAST_OPENED_KEY]: slug }, "local");
+const hrefFor = (slug: string): string =>
+  problemUrl(problemFromSlug(slug), getUseNeetCode());
 
 function ProblemLink({
   slug,

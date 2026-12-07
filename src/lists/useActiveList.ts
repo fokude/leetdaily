@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { storageGet, storageSet } from "../storage/storage";
+import { onStorageChange, storageGet, storageSet } from "../storage/storage";
 import { ProblemList } from "./builtin";
 
 const KEY = "activeList";
@@ -16,12 +16,7 @@ export const useActiveList = (lists: ProblemList[]) => {
     const load = () =>
       storageGet<string>([KEY]).then((res) => setStoredId(res[KEY] ?? null));
     load();
-    if (typeof chrome === "undefined" || !chrome.storage?.onChanged) return;
-    const listener = (changes: Record<string, unknown>, area: string) => {
-      if (area === "sync" && KEY in changes) load();
-    };
-    chrome.storage.onChanged.addListener(listener);
-    return () => chrome.storage.onChanged.removeListener(listener);
+    return onStorageChange((k) => k === KEY, load);
   }, []);
 
   const active = lists.find((l) => l.id === storedId) ?? lists[0];

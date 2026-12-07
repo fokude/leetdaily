@@ -47,3 +47,21 @@ export const storageRemove = async (
   }
   for (const key of keys) localStorage.removeItem(`${PREFIX}${area}:${key}`);
 };
+
+/** Subscribe to chrome.storage changes matching a key predicate. Returns unsubscribe. */
+export const onStorageChange = (
+  matchKey: (key: string) => boolean,
+  callback: () => void,
+  area: Area = "sync",
+): (() => void) => {
+  if (typeof chrome === "undefined" || !chrome.storage?.onChanged) {
+    return () => {};
+  }
+  const listener = (changes: Record<string, unknown>, changedArea: string) => {
+    if (changedArea === area && Object.keys(changes).some(matchKey)) {
+      callback();
+    }
+  };
+  chrome.storage.onChanged.addListener(listener);
+  return () => chrome.storage.onChanged.removeListener(listener);
+};

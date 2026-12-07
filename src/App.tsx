@@ -12,9 +12,14 @@ import { SOURCE_CODE_URL } from "./links";
 import { sendMessageToBackground } from "./chrome/chrome-utils";
 import { NEETCODE_150_ID } from "./lists/builtin";
 import {
+  LAST_OPENED_KEY,
   ProblemLink,
+  getUseNeetCode,
   problemFromSlug,
   problemName,
+  problemUrl,
+  rememberOpened,
+  setUseNeetCode as saveUseNeetCode,
   slugOf,
 } from "./lists/catalog";
 import { pickRandomSlug } from "./lists/pick";
@@ -29,15 +34,11 @@ import {
 } from "./progress/records";
 import { useProgress } from "./progress/useProgress";
 import { useSettings } from "./settings/useSettings";
-import { storageGet, storageRemove, storageSet } from "./storage/storage";
-
-const LAST_OPENED_KEY = "lastOpened";
+import { storageGet, storageRemove } from "./storage/storage";
 
 function App() {
   const [category, setCategory] = useState<Category>(Category.ALL);
-  const [useNeetCode, setUseNeetCode] = useState<boolean>(() => {
-    return localStorage.getItem("useNeetCode") === "true";
-  });
+  const [useNeetCode, setUseNeetCode] = useState<boolean>(getUseNeetCode);
 
   const { progress, update } = useProgress();
   const { settings } = useSettings();
@@ -75,16 +76,14 @@ function App() {
 
   const openProblem = (problem: ProblemLink) => {
     if (settings.activeRecall) {
-      storageSet({ [LAST_OPENED_KEY]: problem.slug }, "local");
+      rememberOpened(problem.slug);
     }
-    openUrl(
-      useNeetCode && problem.neetcode ? problem.neetcode : problem.leetcode,
-    );
+    openUrl(problemUrl(problem, useNeetCode));
   };
 
   const handleToggle = (checked: boolean) => {
     setUseNeetCode(checked);
-    localStorage.setItem("useNeetCode", String(checked));
+    saveUseNeetCode(checked);
   };
 
   const getDestinationUrl = (url: string): string => {

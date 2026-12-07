@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { onStorageChange } from "../storage/storage";
 import { ProgressMap, ProgressRecord } from "./records";
 import { isProgressKey, loadProgress, saveProgress } from "./store";
 
@@ -20,13 +21,7 @@ export const useProgress = () => {
 
   useEffect(() => {
     reload();
-    // Pick up progress synced from another device.
-    if (typeof chrome === "undefined" || !chrome.storage?.onChanged) return;
-    const listener = (changes: Record<string, unknown>, area: string) => {
-      if (area === "sync" && Object.keys(changes).some(isProgressKey)) reload();
-    };
-    chrome.storage.onChanged.addListener(listener);
-    return () => chrome.storage.onChanged.removeListener(listener);
+    return onStorageChange(isProgressKey, reload);
   }, [reload]);
 
   /** Apply an update to some slugs, return undefined from fn to delete one. */

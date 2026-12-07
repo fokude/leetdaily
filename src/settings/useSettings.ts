@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { onStorageChange } from "../storage/storage";
 import {
   DEFAULT_SETTINGS,
   Settings,
@@ -23,12 +24,7 @@ export const useSettings = () => {
 
   useEffect(() => {
     reload();
-    if (typeof chrome === "undefined" || !chrome.storage?.onChanged) return;
-    const listener = (changes: Record<string, unknown>, area: string) => {
-      if (area === "sync" && Object.keys(changes).some(isSettingsKey)) reload();
-    };
-    chrome.storage.onChanged.addListener(listener);
-    return () => chrome.storage.onChanged.removeListener(listener);
+    return onStorageChange(isSettingsKey, reload);
   }, [reload]);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {

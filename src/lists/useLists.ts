@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { onStorageChange } from "../storage/storage";
 import { BUILT_IN_LISTS, ProblemList } from "./builtin";
 import {
   deleteCustomList,
@@ -18,12 +19,7 @@ export const useLists = () => {
 
   useEffect(() => {
     reload();
-    if (typeof chrome === "undefined" || !chrome.storage?.onChanged) return;
-    const listener = (changes: Record<string, unknown>, area: string) => {
-      if (area === "sync" && Object.keys(changes).some(isListKey)) reload();
-    };
-    chrome.storage.onChanged.addListener(listener);
-    return () => chrome.storage.onChanged.removeListener(listener);
+    return onStorageChange(isListKey, reload);
   }, [reload]);
 
   const addList = async (name: string, slugs: string[]): Promise<string> => {
