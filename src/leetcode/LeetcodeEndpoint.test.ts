@@ -1,6 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import MockAdapter from "axios-mock-adapter";
-import axios from "axios";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LeetcodeEndpoint } from "./LeetcodeEndpoint";
 import {
   leetCodeGraphQlEndpoint as endpoint,
@@ -8,35 +6,47 @@ import {
 } from "./utils";
 
 describe("LeetcodeEndpoint", () => {
-  let mock: MockAdapter;
   let leetcodeEndpoint: LeetcodeEndpoint;
 
   beforeEach(() => {
-    mock = new MockAdapter(axios);
     leetcodeEndpoint = new LeetcodeEndpoint();
   });
 
   afterEach(() => {
-    mock.reset();
+    vi.unstubAllGlobals();
   });
 
   it("should make a POST request to the specified URL with the correct body and return the challenge link", async () => {
     const expectedLink =
       "https://leetcode.com/problems/range-sum-of-sorted-subarray-sums/";
-    const mockResponse = {
-      data: {
-        activeDailyCodingChallengeQuestion: {
-          link: expectedLink,
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          activeDailyCodingChallengeQuestion: {
+            link: expectedLink,
+          },
         },
-      },
-    };
-
-    mock.onPost(endpoint, { query }).reply(200, mockResponse);
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
 
     const result = await leetcodeEndpoint.getDailyChallenge();
 
-    expect(mock.history.post[0].url).toBe(endpoint);
-    expect(JSON.parse(mock.history.post[0].data)).toEqual({ query });
+    expect(fetchMock).toHaveBeenCalledWith(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+    });
     expect(result).toBe(expectedLink);
+  });
+
+  it("returns an empty string when the request fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) }),
+    );
+
+    expect(await leetcodeEndpoint.getDailyChallenge()).toBe("");
   });
 });

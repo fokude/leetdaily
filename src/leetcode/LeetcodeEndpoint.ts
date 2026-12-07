@@ -1,26 +1,31 @@
-import axios from "axios";
 import {
   leetCodeGraphQlEndpoint as endpoint,
   dailyChallengeGraphQlQuery as query,
 } from "./utils";
 
+interface DailyChallengeResponse {
+  data?: {
+    activeDailyCodingChallengeQuestion?: {
+      link?: string;
+    };
+  };
+}
+
 export class LeetcodeEndpoint {
   async getDailyChallenge(): Promise<string> {
-    const headers = {
-      "Content-Type": "application/json",
-    };
-
-    let link = "";
-    await axios
-      .post(endpoint, JSON.stringify({ query }), {
-        headers,
-      })
-      .then((res) => {
-        link = res.data.data.activeDailyCodingChallengeQuestion.link;
-      })
-      .catch((error) => console.log(error));
-
-    return link;
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query }),
+      });
+      if (!res.ok) return "";
+      const json = (await res.json()) as DailyChallengeResponse;
+      return json.data?.activeDailyCodingChallengeQuestion?.link ?? "";
+    } catch (error) {
+      console.error(error);
+      return "";
+    }
   }
 }
 
