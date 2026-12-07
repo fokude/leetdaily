@@ -716,7 +716,10 @@ export const mathGeometryProblems: Problem[] = [
   },
 ];
 
-export const problems = {
+export const problems: Record<
+  Exclude<Category, Category.ALL> | "twoPointers" | "linkedList",
+  Problem[]
+> = {
   arrays: arrayProblems,
   twoPointers: twoPointerProblems,
   stacks: stackProblems,
@@ -726,7 +729,7 @@ export const problems = {
   trees: treeProblems,
   tries: triesProblems,
   backtracking: backTrackingProblems,
-  heap_priorityq: heapPriorityQueueProblems,
+  heap: heapPriorityQueueProblems,
   graphs: graphProblems,
   oneDDP: oneDimensionalDynamicProgrammingProblems,
   intervals: intervalProblems,

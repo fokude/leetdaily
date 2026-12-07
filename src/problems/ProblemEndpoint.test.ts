@@ -18,3 +18,11 @@ test("Expect getRandomProblem function to return a random problem URL from a pro
   const questionUrl = p.getRandomProblem(Category.TREES);
   expect(treeProblems).toContain(questionUrl);
 });
+test("Every Category enum value resolves to a valid problem", () => {
+  const p = new ProblemEndpoint();
+  for (const category of Object.values(Category)) {
+    const problem = p.getRandomProblem(category);
+    expect(problem).toBeDefined();
+    expect(problem.leetcode).toMatch(/^https:\/\/leetcode\.com\/problems\//);
+  }
+});
