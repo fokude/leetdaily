@@ -24,8 +24,9 @@ describe("App.tsx", () => {
   test('Renders page, with default select option as "All"', async () => {
     render(<App />);
 
-    const select = screen.getByTestId("category_select");
+    const select = await screen.findByTestId("category_select");
     expect(select).toHaveTextContent("All");
+    await screen.findByTestId("revisit_queue_button");
   });
 
   test("Currently selected category should change when user clicks a different option", async () => {
