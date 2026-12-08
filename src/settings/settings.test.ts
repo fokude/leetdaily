@@ -18,11 +18,13 @@ describe("settings", () => {
     await saveSettings({
       activeRecall: false,
       skipSolved: false,
+      submitPrompt: "lists",
       intervals: [1, 2, 4],
     });
     expect(await loadSettings()).toEqual({
       activeRecall: false,
       skipSolved: false,
+      submitPrompt: "lists",
       intervals: [1, 2, 4],
     });
   });
@@ -32,6 +34,7 @@ describe("settings", () => {
     expect(sanitizeSettings({ activeRecall: false })).toEqual({
       activeRecall: false,
       skipSolved: true,
+      submitPrompt: "opened",
       intervals: DEFAULT_SETTINGS.intervals,
     });
     expect(sanitizeSettings({ activeRecall: "yes", intervals: [] })).toEqual(

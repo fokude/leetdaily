@@ -44,6 +44,7 @@ describe("backup", () => {
     const settings = {
       activeRecall: false,
       skipSolved: false,
+      submitPrompt: "all" as const,
       intervals: [1, 2, 4],
     };
     expect(parseBackup(serializeBackup(progress, lists, settings))).toEqual({

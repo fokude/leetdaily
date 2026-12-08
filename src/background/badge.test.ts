@@ -42,6 +42,7 @@ describe("badge", () => {
     await saveSettings({
       activeRecall: false,
       skipSolved: true,
+      submitPrompt: "opened",
       intervals: [2, 5, 14, 30],
     });
 

@@ -1,6 +1,7 @@
 import { ProblemList } from "../lists/builtin";
 import {
   Settings,
+  isSubmitPromptMode,
   isValidIntervals,
   sanitizeSettings,
 } from "../settings/settings";
@@ -58,6 +59,7 @@ const isSettings = (v: unknown): boolean => {
   return (
     typeof s.activeRecall === "boolean" &&
     (s.skipSolved === undefined || typeof s.skipSolved === "boolean") &&
+    (s.submitPrompt === undefined || isSubmitPromptMode(s.submitPrompt)) &&
     isValidIntervals(s.intervals)
   );
 };

@@ -4,10 +4,21 @@ export const SETTINGS_KEY = "settings";
 export const MAX_INTERVALS = 10;
 export const MAX_INTERVAL_DAYS = 365;
 
+export type SubmitPromptMode = "off" | "opened" | "lists" | "all";
+
+export const SUBMIT_PROMPT_MODES: SubmitPromptMode[] = [
+  "opened",
+  "lists",
+  "all",
+  "off",
+];
+
 export interface Settings {
   activeRecall: boolean;
   /** Prefer unsolved problems when clicking Go; falls back to all once complete. */
   skipSolved: boolean;
+  /** When to show the post-submit rating toast on LeetCode. */
+  submitPrompt: SubmitPromptMode;
   /** Days until next review at each stage; length is reviews needed to clear. */
   intervals: number[];
 }
@@ -27,8 +38,12 @@ export const INTERVAL_PRESETS: IntervalPreset[] = [
 export const DEFAULT_SETTINGS: Settings = {
   activeRecall: true,
   skipSolved: true,
+  submitPrompt: "opened",
   intervals: [2, 5, 14, 30],
 };
+
+export const isSubmitPromptMode = (v: unknown): v is SubmitPromptMode =>
+  typeof v === "string" && SUBMIT_PROMPT_MODES.includes(v as SubmitPromptMode);
 
 export const isValidIntervals = (v: unknown): v is number[] =>
   Array.isArray(v) &&
@@ -47,6 +62,7 @@ export const sanitizeSettings = (raw: unknown): Settings => {
     return {
       activeRecall: DEFAULT_SETTINGS.activeRecall,
       skipSolved: DEFAULT_SETTINGS.skipSolved,
+      submitPrompt: DEFAULT_SETTINGS.submitPrompt,
       intervals: [...DEFAULT_SETTINGS.intervals],
     };
   }
@@ -60,6 +76,9 @@ export const sanitizeSettings = (raw: unknown): Settings => {
       typeof obj.skipSolved === "boolean"
         ? obj.skipSolved
         : DEFAULT_SETTINGS.skipSolved,
+    submitPrompt: isSubmitPromptMode(obj.submitPrompt)
+      ? obj.submitPrompt
+      : DEFAULT_SETTINGS.submitPrompt,
     intervals: isValidIntervals(obj.intervals)
       ? [...obj.intervals]
       : [...DEFAULT_SETTINGS.intervals],

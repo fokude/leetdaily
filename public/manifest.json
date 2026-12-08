@@ -20,6 +20,13 @@
     "service_worker": "assets/background.js",
     "type": "module"
   },
+  "content_scripts": [
+    {
+      "matches": ["https://leetcode.com/problems/*"],
+      "js": ["assets/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "permissions": ["storage", "alarms"],
   "host_permissions": ["https://leetcode.com/*"]
 }

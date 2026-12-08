@@ -4,6 +4,7 @@ import {
   MAX_INTERVALS,
   MAX_INTERVAL_DAYS,
   Settings,
+  SubmitPromptMode,
 } from "../settings/settings";
 import { PALETTES } from "../theme/theme";
 import { useTheme } from "../theme/useTheme";
@@ -178,6 +179,32 @@ export function SettingsCard({
             />
             <span className="slider round"></span>
           </label>
+        </div>
+
+        <div
+          className={`dash-setting-row ${settings.activeRecall ? "" : "dash-card-disabled"}`}
+        >
+          <div>
+            <p className="dash-setting-title">Prompt after submit</p>
+            <p className="muted">
+              Show a rating toast on LeetCode after submitting a solution.
+            </p>
+          </div>
+          <select
+            className="dash-select"
+            data-testid="submit_prompt_select"
+            aria-label="Prompt after submit"
+            disabled={!settings.activeRecall}
+            value={settings.submitPrompt}
+            onChange={(e) =>
+              onUpdate({ submitPrompt: e.target.value as SubmitPromptMode })
+            }
+          >
+            <option value="opened">Opened via extension</option>
+            <option value="lists">In any of my lists</option>
+            <option value="all">All LeetCode problems</option>
+            <option value="off">Off</option>
+          </select>
         </div>
 
         <div
