@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { BUILT_IN_LISTS } from "./builtin";
 import { problemFromSlug } from "./catalog";
 
 describe("problemFromSlug", () => {
@@ -25,5 +26,11 @@ describe("problemFromSlug", () => {
       leetcode: "https://leetcode.com/problems/first-bad-version/",
       neetcode: undefined,
     });
+  });
+
+  test("maps all 250 NeetCode 250 problems to NeetCode URLs", () => {
+    const nc250 = BUILT_IN_LISTS.find((l) => l.id === "neetcode250")!;
+    const missing = nc250.slugs.filter((s) => !problemFromSlug(s).neetcode);
+    expect(missing).toEqual([]);
   });
 });
