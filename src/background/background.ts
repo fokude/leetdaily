@@ -34,6 +34,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       const link = "https://leetcode.com" + res;
       sendResponse(link);
     })();
+    return true;
   }
-  return true;
+  if (message === "syncLeetcodeSolved") {
+    (async () => {
+      const leetcodeEndpoint = new LeetcodeEndpoint();
+      sendResponse(await leetcodeEndpoint.getSolvedSlugs());
+    })();
+    return true;
+  }
+  return false;
 });

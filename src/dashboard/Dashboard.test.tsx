@@ -326,4 +326,47 @@ describe("Dashboard", () => {
       await screen.findByText(/3 day streak \(best 7\)/),
     ).toBeInTheDocument();
   });
+
+  test("sync solved from LeetCode marks list problems solved without altering revisit queue", async () => {
+    const now = today();
+    await saveProgress(
+      { "two-sum": { solved: false, box: 2, last: now - 3, due: now + 2 } },
+      ["two-sum"],
+    );
+    vi.stubGlobal("chrome", {
+      runtime: {
+        sendMessage: vi.fn().mockResolvedValue({
+          ok: true,
+          signedIn: true,
+          username: "fokude",
+          solvedSlugs: ["two-sum", "valid-anagram", "not-in-any-list"],
+        }),
+      },
+    });
+
+    render(<Dashboard />);
+    await userEvent.click(await screen.findByTestId("settings_button"));
+    await userEvent.click(screen.getByTestId("sync_leetcode_button"));
+
+    expect(await screen.findByTestId("sync_status")).toHaveTextContent(
+      "Synced 2 newly solved problems for @fokude (2 total across your lists).",
+    );
+
+    const saved = await loadProgress();
+    expect(saved["two-sum"]).toEqual({
+      solved: true,
+      box: 2,
+      last: now - 3,
+      due: now + 2,
+    });
+    expect(saved["valid-anagram"]).toEqual({
+      solved: true,
+      box: 0,
+      last: 0,
+      due: 0,
+    });
+    expect(saved["not-in-any-list"]).toBeUndefined();
+
+    vi.unstubAllGlobals();
+  });
 });

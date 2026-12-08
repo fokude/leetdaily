@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
 import {
   INTERVAL_PRESETS,
   MAX_INTERVALS,
@@ -12,6 +12,7 @@ import { useTheme } from "../theme/useTheme";
 interface SettingsCardProps {
   settings: Settings;
   onUpdate: (patch: Partial<Settings>) => void;
+  onSyncLeetCode: () => Promise<string>;
   onClose: () => void;
 }
 
@@ -21,9 +22,12 @@ const sameIntervals = (a: number[], b: number[]): boolean =>
 export function SettingsCard({
   settings,
   onUpdate,
+  onSyncLeetCode,
   onClose,
 }: SettingsCardProps) {
   const { palette, mode, setPalette, setMode } = useTheme();
+  const [syncing, setSyncing] = useState(false);
+  const [syncStatus, setSyncStatus] = useState("");
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -53,6 +57,16 @@ export function SettingsCard({
     onUpdate({
       intervals: settings.intervals.filter((_, i) => i !== index),
     });
+  };
+
+  const handleSync = async () => {
+    setSyncing(true);
+    setSyncStatus("");
+    try {
+      setSyncStatus(await onSyncLeetCode());
+    } finally {
+      setSyncing(false);
+    }
   };
 
   return (
@@ -284,6 +298,30 @@ export function SettingsCard({
               + Add review stage
             </button>
           </div>
+        </div>
+
+        <div className="dash-setting-row">
+          <div>
+            <p className="dash-setting-title">Sync solved from LeetCode</p>
+            <p className="muted">
+              Import solved marks from your logged-in leetcode.com session
+              across your lists. Your revisit schedule is kept.
+            </p>
+            {syncStatus && (
+              <p className="muted" data-testid="sync_status">
+                {syncStatus}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            className="dash-btn"
+            data-testid="sync_leetcode_button"
+            disabled={syncing}
+            onClick={handleSync}
+          >
+            {syncing ? "Syncing..." : "Sync now"}
+          </button>
         </div>
       </div>
     </div>

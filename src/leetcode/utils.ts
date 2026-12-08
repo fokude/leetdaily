@@ -1,4 +1,6 @@
 export const leetCodeGraphQlEndpoint = "https://leetcode.com/graphql/";
+export const leetCodeAllProblemsEndpoint =
+  "https://leetcode.com/api/problems/all/";
 
 export const dailyChallengeGraphQlQuery = `
 query questionOfToday {

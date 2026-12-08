@@ -1,5 +1,7 @@
 import { ChangeEvent, useState } from "react";
+import { sendMessageToBackground } from "../chrome/chrome-utils";
 import ThemeToggle from "../components/theme/ThemeToggle";
+import { SyncedSolvedResult } from "../leetcode/LeetcodeEndpoint";
 import { SOURCE_CODE_URL } from "../links";
 import { problemName } from "../lists/catalog";
 import { useActiveList } from "../lists/useActiveList";
@@ -164,6 +166,31 @@ function Dashboard() {
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Import failed.");
     }
+  };
+
+  const syncLeetCodeSolved = async (): Promise<string> => {
+    if (typeof chrome === "undefined" || !chrome.runtime?.sendMessage) {
+      return "LeetCode sync is only available in the installed extension.";
+    }
+    const res =
+      await sendMessageToBackground<SyncedSolvedResult>("syncLeetcodeSolved");
+    if (!res?.ok) {
+      return res?.error ?? "Could not reach LeetCode. Try again in a moment.";
+    }
+    if (!res.signedIn) {
+      return "Sign in to leetcode.com in this browser first, then try again.";
+    }
+    const allListSlugs = new Set(lists.flatMap((l) => l.slugs));
+    const matched = res.solvedSlugs.filter((s) => allListSlugs.has(s));
+    const newlySolved = matched.filter((s) => !progress[s]?.solved);
+    if (newlySolved.length > 0) {
+      await update(newlySolved, (rec) => setSolved(rec, true));
+    }
+    const who = res.username ? ` for @${res.username}` : "";
+    if (newlySolved.length === 0) {
+      return `All ${matched.length} solved problems across your lists are already up to date${who}.`;
+    }
+    return `Synced ${newlySolved.length} newly solved problem${newlySolved.length === 1 ? "" : "s"}${who} (${matched.length} total across your lists).`;
   };
 
   return (
@@ -384,6 +411,7 @@ function Dashboard() {
         <SettingsCard
           settings={settings}
           onUpdate={updateSettings}
+          onSyncLeetCode={syncLeetCodeSolved}
           onClose={() => setSettingsOpen(false)}
         />
       )}
