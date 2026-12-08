@@ -18,6 +18,9 @@ export type Rating = "nailed" | "shaky" | "missed";
 export const today = (): number =>
   Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 
+export const timestampToDay = (ms: number): number =>
+  Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 86400000);
+
 export const dayToDate = (day: number): Date =>
   new Date(day * 86400000 + new Date().getTimezoneOffset() * 60000);
 
@@ -32,6 +35,24 @@ export const setSolved = (
   rec: ProgressRecord | undefined,
   solved: boolean,
 ): ProgressRecord => ({ ...(rec ?? blank()), solved });
+
+/**
+ * Merge a synced LeetCode record without disturbing the revisit queue:
+ * - marks solved if LeetCode reports solved (never un-solves locally)
+ * - upserts `last` to the newer of the synced attempt day and stored `last`
+ */
+export const mergeSyncedAttempt = (
+  rec: ProgressRecord | undefined,
+  solved: boolean,
+  lastDay?: number,
+): ProgressRecord => {
+  const base = rec ?? blank();
+  return {
+    ...base,
+    solved: base.solved || solved,
+    last: lastDay && lastDay > base.last ? lastDay : base.last,
+  };
+};
 
 /** Put a problem in the revisit queue without recording an attempt. */
 export const markForRevisit = (

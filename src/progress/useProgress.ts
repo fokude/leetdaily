@@ -5,6 +5,7 @@ import { isProgressKey, loadProgress, saveProgress } from "./store";
 
 export type RecordUpdater = (
   rec: ProgressRecord | undefined,
+  slug: string,
 ) => ProgressRecord | undefined;
 
 export const useProgress = () => {
@@ -28,7 +29,7 @@ export const useProgress = () => {
   const update = useCallback((slugs: string[], fn: RecordUpdater) => {
     const next = { ...ref.current };
     for (const slug of slugs) {
-      const rec = fn(next[slug]);
+      const rec = fn(next[slug], slug);
       if (rec) next[slug] = rec;
       else delete next[slug];
     }

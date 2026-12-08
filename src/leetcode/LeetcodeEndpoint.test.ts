@@ -50,27 +50,84 @@ describe("LeetcodeEndpoint", () => {
     expect(await leetcodeEndpoint.getDailyChallenge()).toBe("");
   });
 
-  it("getSolvedSlugs returns accepted slugs and username when signed in", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        user_name: "fokude",
-        stat_status_pairs: [
-          { status: "ac", stat: { question__title_slug: "two-sum" } },
-          { status: "notac", stat: { question__title_slug: "3sum" } },
-          { status: null, stat: { question__title_slug: "lru-cache" } },
-          { status: "ac", stat: { question__title_slug: "valid-anagram" } },
-        ],
-      }),
-    });
+  it("getSolvedSlugs returns accepted slugs, username, and lastAttempted days when signed in", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          user_name: "fokude",
+          stat_status_pairs: [
+            { status: "ac", stat: { question__title_slug: "two-sum" } },
+            { status: "notac", stat: { question__title_slug: "3sum" } },
+            { status: null, stat: { question__title_slug: "lru-cache" } },
+            { status: "ac", stat: { question__title_slug: "valid-anagram" } },
+          ],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          data: {
+            userProgressQuestionList: {
+              totalNum: 2,
+              questions: [
+                {
+                  titleSlug: "two-sum",
+                  lastSubmittedAt: "2026-04-01T12:00:00Z",
+                },
+                {
+                  titleSlug: "3sum",
+                  lastSubmittedAt: "1775044800",
+                },
+              ],
+            },
+          },
+        }),
+      });
     vi.stubGlobal("fetch", fetchMock);
 
-    expect(await leetcodeEndpoint.getSolvedSlugs()).toEqual({
-      ok: true,
-      signedIn: true,
-      username: "fokude",
-      solvedSlugs: ["two-sum", "valid-anagram"],
-    });
+    const res = await leetcodeEndpoint.getSolvedSlugs();
+    expect(res.ok).toBe(true);
+    expect(res.signedIn).toBe(true);
+    expect(res.username).toBe("fokude");
+    expect(res.solvedSlugs).toEqual(["two-sum", "valid-anagram"]);
+    expect(res.lastAttempted["two-sum"]).toBeGreaterThan(20000);
+    expect(res.lastAttempted["3sum"]).toBeGreaterThan(20000);
+  });
+
+  it("getSolvedSlugs falls back to recentSubmissionList when userProgressQuestionList errors", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          user_name: "fokude",
+          stat_status_pairs: [
+            { status: "ac", stat: { question__title_slug: "two-sum" } },
+          ],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ errors: [{ message: "schema changed" }] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          data: {
+            recentSubmissionList: [
+              { titleSlug: "two-sum", timestamp: "1775044800" },
+            ],
+          },
+        }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const res = await leetcodeEndpoint.getSolvedSlugs();
+    expect(res.ok).toBe(true);
+    expect(res.solvedSlugs).toEqual(["two-sum"]);
+    expect(res.lastAttempted["two-sum"]).toBeGreaterThan(20000);
   });
 
   it("getSolvedSlugs reports signedIn: false when user_name is empty", async () => {
@@ -86,6 +143,7 @@ describe("LeetcodeEndpoint", () => {
       ok: true,
       signedIn: false,
       solvedSlugs: [],
+      lastAttempted: {},
     });
   });
 });

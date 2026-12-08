@@ -16,6 +16,7 @@ import { dueLabel, lastLabel } from "../progress/format";
 import {
   dueSlugs,
   markForRevisit,
+  mergeSyncedAttempt,
   queuedSlugs,
   removeFromQueue,
   setSolved,
@@ -198,16 +199,38 @@ function Dashboard() {
       return "Sign in to leetcode.com in this browser first, then try again.";
     }
     const allListSlugs = new Set(lists.flatMap((l) => l.slugs));
-    const matched = res.solvedSlugs.filter((s) => allListSlugs.has(s));
-    const newlySolved = matched.filter((s) => !progress[s]?.solved);
-    if (newlySolved.length > 0) {
-      await update(newlySolved, (rec) => setSolved(rec, true));
+    const solvedSet = new Set(
+      res.solvedSlugs.filter((s) => allListSlugs.has(s)),
+    );
+    const lastAttempted = res.lastAttempted ?? {};
+    const toUpdate = new Set<string>();
+    let newlySolved = 0;
+
+    for (const slug of solvedSet) {
+      if (!progress[slug]?.solved) {
+        newlySolved += 1;
+        toUpdate.add(slug);
+      }
+    }
+    for (const [slug, day] of Object.entries(lastAttempted)) {
+      if (allListSlugs.has(slug) && day > (progress[slug]?.last ?? 0)) {
+        toUpdate.add(slug);
+      }
+    }
+
+    if (toUpdate.size > 0) {
+      await update([...toUpdate], (rec, slug) =>
+        mergeSyncedAttempt(rec, solvedSet.has(slug), lastAttempted[slug]),
+      );
     }
     const who = res.username ? ` for @${res.username}` : "";
-    if (newlySolved.length === 0) {
-      return `All ${matched.length} solved problems across your lists are already up to date${who}.`;
+    if (newlySolved === 0 && toUpdate.size === 0) {
+      return `All ${solvedSet.size} solved problems across your lists are already up to date${who}.`;
     }
-    return `Synced ${newlySolved.length} newly solved problem${newlySolved.length === 1 ? "" : "s"}${who} (${matched.length} total across your lists).`;
+    if (newlySolved === 0) {
+      return `Updated last-attempt dates for ${toUpdate.size} problem${toUpdate.size === 1 ? "" : "s"}${who}.`;
+    }
+    return `Synced ${newlySolved} newly solved problem${newlySolved === 1 ? "" : "s"}${who} (${solvedSet.size} total across your lists).`;
   };
 
   return (

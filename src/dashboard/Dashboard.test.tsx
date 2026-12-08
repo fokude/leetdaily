@@ -327,11 +327,14 @@ describe("Dashboard", () => {
     ).toBeInTheDocument();
   });
 
-  test("sync solved from LeetCode marks list problems solved without altering revisit queue", async () => {
+  test("sync solved from LeetCode marks list problems solved and upserts max last-attempt day without altering revisit queue", async () => {
     const now = today();
     await saveProgress(
-      { "two-sum": { solved: false, box: 2, last: now - 3, due: now + 2 } },
-      ["two-sum"],
+      {
+        "two-sum": { solved: false, box: 2, last: now - 3, due: now + 2 },
+        "contains-duplicate": { solved: true, box: 0, last: now - 1, due: 0 },
+      },
+      ["two-sum", "contains-duplicate"],
     );
     vi.stubGlobal("chrome", {
       runtime: {
@@ -340,6 +343,12 @@ describe("Dashboard", () => {
           signedIn: true,
           username: "fokude",
           solvedSlugs: ["two-sum", "valid-anagram", "not-in-any-list"],
+          lastAttempted: {
+            "two-sum": now - 1, // newer than stored now - 3 -> upsert
+            "contains-duplicate": now - 10, // older than stored now - 1 -> keep now - 1
+            "valid-anagram": now - 5,
+            "not-in-any-list": now,
+          },
         }),
       },
     });
@@ -356,13 +365,19 @@ describe("Dashboard", () => {
     expect(saved["two-sum"]).toEqual({
       solved: true,
       box: 2,
-      last: now - 3,
+      last: now - 1,
       due: now + 2,
+    });
+    expect(saved["contains-duplicate"]).toEqual({
+      solved: true,
+      box: 0,
+      last: now - 1,
+      due: 0,
     });
     expect(saved["valid-anagram"]).toEqual({
       solved: true,
       box: 0,
-      last: 0,
+      last: now - 5,
       due: 0,
     });
     expect(saved["not-in-any-list"]).toBeUndefined();

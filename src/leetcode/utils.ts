@@ -29,3 +29,24 @@ query questionOfToday {
   }
 }
 `;
+
+export const userProgressQuestionListQuery = `
+query userProgressQuestionList($filters: UserProgressQuestionListInput) {
+  userProgressQuestionList(filters: $filters) {
+    totalNum
+    questions {
+      titleSlug
+      lastSubmittedAt
+    }
+  }
+}
+`;
+
+export const recentSubmissionListQuery = `
+query recentSubmissionList($username: String!, $limit: Int) {
+  recentSubmissionList(username: $username, limit: $limit) {
+    titleSlug
+    timestamp
+  }
+}
+`;
