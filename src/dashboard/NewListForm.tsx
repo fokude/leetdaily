@@ -22,16 +22,16 @@ export function NewListForm({ onCreate }: NewListFormProps) {
       <h2>New list</h2>
       <input
         className="dash-input"
-        placeholder="List name"
+        placeholder="List name (e.g. Amazon)"
         data-testid="list_name"
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <textarea
         className="dash-input"
-        rows={6}
+        rows={7}
         placeholder={
-          "Paste LeetCode URLs or slugs, one per line:\nhttps://leetcode.com/problems/two-sum/\nvalid-palindrome\nlru-cache"
+          "Paste LeetCode URLs or slugs, one per line (e.g. Amazon tagged):\nhttps://leetcode.com/problems/lru-cache/\nhttps://leetcode.com/problems/number-of-islands/\nrotting-oranges\nreorganize-string\n..."
         }
         data-testid="list_input"
         value={input}

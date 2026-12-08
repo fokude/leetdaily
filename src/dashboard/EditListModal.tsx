@@ -79,7 +79,7 @@ export function EditListModal({
 
         <input
           className="dash-input"
-          placeholder="List name"
+          placeholder="List name (e.g. Amazon)"
           data-testid="edit_list_name"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -88,7 +88,7 @@ export function EditListModal({
           className="dash-input"
           rows={8}
           placeholder={
-            "Paste LeetCode URLs or slugs, one per line:\nhttps://leetcode.com/problems/two-sum/\nvalid-palindrome\nlru-cache"
+            "Paste LeetCode URLs or slugs, one per line (e.g. Amazon tagged):\nhttps://leetcode.com/problems/lru-cache/\nhttps://leetcode.com/problems/number-of-islands/\nrotting-oranges\nreorganize-string\n..."
           }
           data-testid="edit_list_input"
           value={input}
