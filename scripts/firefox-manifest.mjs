@@ -7,10 +7,10 @@
 export const GECKO_ID = "leetdaily@fokude.github.io";
 
 /**
- * 140 is the first Firefox release that understands
- * data_collection_permissions, which new AMO submissions must declare.
+ * 142 is the first Firefox release where both desktop and Android support
+ * data_collection_permissions, avoiding the AMO Android validation warning.
  */
-const MIN_FIREFOX_VERSION = "140.0";
+const MIN_FIREFOX_VERSION = "142.0";
 
 /** Returns a Firefox version of a Chrome Manifest V3 manifest. */
 export const toFirefoxManifest = (manifest) => {
