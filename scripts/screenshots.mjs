@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -585,10 +585,26 @@ function smallPromoHtml() {
 <body>
   <div>
     <div class="logo">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M 2 12 A 10 3.3 0 0 1 22 12" transform="rotate(-25 12 12)" />
-        <circle cx="12" cy="12" r="5.4" fill="#1b1a2e" />
-        <path d="M 2 12 A 10 3.3 0 0 0 22 12" transform="rotate(-25 12 12)" />
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <radialGradient id="promo-planet" cx="32%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+            <stop offset="55%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.28" />
+          </radialGradient>
+        </defs>
+        <circle cx="4.5" cy="5.5" r="0.75" fill="#c4b5fd" opacity="0.6" />
+        <circle cx="19.5" cy="18.5" r="0.65" fill="#c4b5fd" opacity="0.5" />
+        <g transform="rotate(-24 12 12)">
+          <path d="M 1.5 12 A 10.5 3.6 0 0 1 22.5 12" stroke="#c4b5fd" stroke-width="2.1" stroke-linecap="round" opacity="0.45" />
+        </g>
+        <circle cx="12" cy="12" r="6.2" fill="#a5b4fc" />
+        <circle cx="12" cy="12" r="6.2" fill="url(#promo-planet)" />
+        <circle cx="9.8" cy="9.7" r="1.8" fill="#ffffff" opacity="0.28" />
+        <g transform="rotate(-24 12 12)">
+          <path d="M 1.5 12 A 10.5 3.6 0 0 0 22.5 12" stroke="#c4b5fd" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M 2.5 12.2 A 9.5 3.2 0 0 0 21.5 12.2" stroke="#ffffff" stroke-width="0.75" stroke-linecap="round" opacity="0.4" />
+        </g>
       </svg>
     </div>
     <h1>Spaced Complexity</h1>
@@ -857,6 +873,11 @@ async function main() {
       560,
       path.join(CHROME_DIR, "marquee-promo-1400x560.png"),
       1,
+    );
+
+    await copyFile(
+      path.join(ROOT, "public", "icons", "icon128.png"),
+      path.join(SHARED_DIR, "store-icon-128x128.png"),
     );
 
     console.log(`Done! Assets saved in ${OUT_ROOT}`);
