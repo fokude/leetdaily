@@ -37,13 +37,13 @@ Follow these steps to clone and run the project on your local machine:
 1. Clone the repository to your local machine:
 
    ```bash
-   git clone https://github.com/fokude/leetdaily
+   git clone https://github.com/fokude/spaced-complexity
    ```
 
 2. Navigate to the project directory:
 
    ```bash
-   cd C:\...\leetdaily
+   cd C:\...\spaced-complexity
    ```
 
 3. Install dependencies:

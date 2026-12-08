@@ -53,7 +53,7 @@ describe("App.tsx", () => {
     await userEvent.click(link);
 
     expect(createTabMock).toHaveBeenCalledWith({
-      url: "https://github.com/fokude/leetdaily",
+      url: "https://github.com/fokude/spaced-complexity",
     });
 
     vi.unstubAllGlobals();
