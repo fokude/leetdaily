@@ -40,18 +40,23 @@ describe("backup", () => {
     expect(() => parseBackup(bad)).toThrow("Bad custom list");
   });
 
-  test("round-trips settings when present and rejects malformed settings", () => {
+  test("round-trips settings and notes when present and rejects malformed settings", () => {
     const settings = {
       activeRecall: false,
       skipSolved: false,
       difficultyFilter: true,
+      personalNotes: true,
       submitPrompt: "all" as const,
       intervals: [1, 2, 4],
     };
-    expect(parseBackup(serializeBackup(progress, lists, settings))).toEqual({
+    const notes = { "two-sum": "hash map complement" };
+    expect(
+      parseBackup(serializeBackup(progress, lists, settings, notes)),
+    ).toEqual({
       progress,
       lists,
       settings,
+      notes,
     });
 
     const bad = JSON.stringify({

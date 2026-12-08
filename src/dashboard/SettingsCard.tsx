@@ -196,6 +196,25 @@ export function SettingsCard({
 
         <div className="dash-setting-row">
           <div>
+            <p className="dash-setting-title">Personal notes</p>
+            <p className="muted">
+              Jot a 1-line takeaway per problem when rating or in the dashboard
+              (hidden behind a click-to-reveal hint on review).
+            </p>
+          </div>
+          <label className="switch">
+            <input
+              type="checkbox"
+              data-testid="personal_notes_toggle"
+              checked={settings.personalNotes}
+              onChange={(e) => onUpdate({ personalNotes: e.target.checked })}
+            />
+            <span className="slider round"></span>
+          </label>
+        </div>
+
+        <div className="dash-setting-row">
+          <div>
             <p className="dash-setting-title">Active recall</p>
             <p className="muted">
               Ask for ratings in the popup and schedule missed or shaky problems

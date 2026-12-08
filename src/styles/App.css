@@ -538,3 +538,36 @@ h1.app-title {
   background: var(--primary);
   color: var(--text-inverse);
 }
+
+.recall-note-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--primary);
+  cursor: pointer;
+  align-self: center;
+}
+
+.recall-note-toggle:hover {
+  text-decoration: underline;
+}
+
+.recall-note-input {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-primary);
+  font-size: 0.8rem;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  color: var(--text-main);
+  outline: none;
+}
+
+.recall-note-input:focus {
+  border-color: var(--primary);
+}

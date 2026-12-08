@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { NotesMap } from "../notes/notesStore";
 import { dueLabel, lastLabel } from "../progress/format";
 import { ProgressMap } from "../progress/records";
 import { ProblemLink } from "./ProblemLink";
@@ -8,6 +10,8 @@ interface RevisitQueueProps {
   now: number;
   activeRecall: boolean;
   totalReviews: number;
+  personalNotes?: boolean;
+  notes?: NotesMap;
 }
 
 export function RevisitQueue({
@@ -16,7 +20,11 @@ export function RevisitQueue({
   now,
   activeRecall,
   totalReviews,
+  personalNotes = false,
+  notes = {},
 }: RevisitQueueProps) {
+  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
+
   return (
     <section
       className={`dash-card ${activeRecall ? "" : "dash-card-disabled"}`}
@@ -44,21 +52,49 @@ export function RevisitQueue({
             </tr>
           </thead>
           <tbody>
-            {queued.map((slug) => (
-              <tr
-                key={slug}
-                className={progress[slug].due <= now ? "queued" : ""}
-              >
-                <td>
-                  <ProblemLink slug={slug} activeRecall={activeRecall} />
-                </td>
-                <td className="muted">{lastLabel(progress[slug])}</td>
-                <td>{dueLabel(progress[slug], now)}</td>
-                <td className="muted">
-                  {Math.min(progress[slug].box, totalReviews)} / {totalReviews}
-                </td>
-              </tr>
-            ))}
+            {queued.map((slug) => {
+              const note = personalNotes ? notes[slug] : undefined;
+              const isRevealed = Boolean(revealed[slug]);
+              return (
+                <tr
+                  key={slug}
+                  className={progress[slug].due <= now ? "queued" : ""}
+                >
+                  <td>
+                    <ProblemLink slug={slug} activeRecall={activeRecall} />
+                    {note && (
+                      <button
+                        type="button"
+                        className="dash-note-trigger"
+                        data-testid={`queue_hint_${slug}`}
+                        onClick={() =>
+                          setRevealed((prev) => ({
+                            ...prev,
+                            [slug]: !prev[slug],
+                          }))
+                        }
+                      >
+                        {isRevealed ? "Hide hint" : "Show hint"}
+                      </button>
+                    )}
+                    {note && isRevealed && (
+                      <p
+                        className="dash-note-preview"
+                        data-testid={`queue_note_${slug}`}
+                      >
+                        {note}
+                      </p>
+                    )}
+                  </td>
+                  <td className="muted">{lastLabel(progress[slug])}</td>
+                  <td>{dueLabel(progress[slug], now)}</td>
+                  <td className="muted">
+                    {Math.min(progress[slug].box, totalReviews)} /{" "}
+                    {totalReviews}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}

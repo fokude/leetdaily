@@ -19,6 +19,8 @@ export interface Settings {
   skipSolved: boolean;
   /** Opt-in Easy / Medium / Hard difficulty filter in the popup and dashboard. */
   difficultyFilter: boolean;
+  /** Opt-in 1-line personal notes per problem (hidden behind a reveal toggle on review). */
+  personalNotes: boolean;
   /** When to show the post-submit rating toast on LeetCode. */
   submitPrompt: SubmitPromptMode;
   /** Days until next review at each stage; length is reviews needed to clear. */
@@ -41,6 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   activeRecall: true,
   skipSolved: true,
   difficultyFilter: false,
+  personalNotes: false,
   submitPrompt: "opened",
   intervals: [2, 5, 14, 30],
 };
@@ -66,6 +69,7 @@ export const sanitizeSettings = (raw: unknown): Settings => {
       activeRecall: DEFAULT_SETTINGS.activeRecall,
       skipSolved: DEFAULT_SETTINGS.skipSolved,
       difficultyFilter: DEFAULT_SETTINGS.difficultyFilter,
+      personalNotes: DEFAULT_SETTINGS.personalNotes,
       submitPrompt: DEFAULT_SETTINGS.submitPrompt,
       intervals: [...DEFAULT_SETTINGS.intervals],
     };
@@ -84,6 +88,10 @@ export const sanitizeSettings = (raw: unknown): Settings => {
       typeof obj.difficultyFilter === "boolean"
         ? obj.difficultyFilter
         : DEFAULT_SETTINGS.difficultyFilter,
+    personalNotes:
+      typeof obj.personalNotes === "boolean"
+        ? obj.personalNotes
+        : DEFAULT_SETTINGS.personalNotes,
     submitPrompt: isSubmitPromptMode(obj.submitPrompt)
       ? obj.submitPrompt
       : DEFAULT_SETTINGS.submitPrompt,

@@ -405,4 +405,31 @@ describe("Dashboard", () => {
     expect(screen.queryByTestId("row_two-sum")).not.toBeInTheDocument();
     expect(screen.getByTestId("row_trapping-rain-water")).toBeInTheDocument();
   });
+
+  test("personal notes are off by default, can be edited inline, and stay click-to-reveal in revisit queue", async () => {
+    await saveProgress(
+      { "two-sum": applyRating(undefined, "shaky", today()) },
+      ["two-sum"],
+    );
+    render(<Dashboard />);
+    await screen.findByTestId("list_progress");
+    expect(screen.queryByTestId("note_toggle_two-sum")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId("settings_button"));
+    await userEvent.click(screen.getByTestId("personal_notes_toggle"));
+    await userEvent.click(screen.getByTestId("settings_close"));
+
+    await userEvent.click(screen.getByTestId("note_toggle_two-sum"));
+    await userEvent.type(
+      screen.getByTestId("note_input_two-sum"),
+      "store complement index",
+    );
+    await userEvent.click(screen.getByTestId("note_save_two-sum"));
+
+    expect(screen.queryByTestId("queue_note_two-sum")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByTestId("queue_hint_two-sum"));
+    expect(screen.getByTestId("queue_note_two-sum")).toHaveTextContent(
+      "store complement index",
+    );
+  });
 });

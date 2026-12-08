@@ -585,3 +585,45 @@ body {
   border-color: rgba(220, 38, 38, 0.3);
   background: rgba(220, 38, 38, 0.1);
 }
+
+.dash-note-trigger {
+  margin-left: 8px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dash-note-trigger:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.dash-note-editor {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  max-width: 440px;
+}
+
+.dash-note-input {
+  flex: 1;
+  padding: 5px 8px;
+  font-size: 0.82rem;
+}
+
+.dash-note-save {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+.dash-note-preview {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+}

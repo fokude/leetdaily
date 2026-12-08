@@ -43,6 +43,7 @@ describe("badge", () => {
       activeRecall: false,
       skipSolved: true,
       difficultyFilter: false,
+      personalNotes: false,
       submitPrompt: "opened",
       intervals: [2, 5, 14, 30],
     });

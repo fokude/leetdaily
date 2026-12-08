@@ -26,6 +26,8 @@ import { DifficultyFilter } from "./lists/difficultyMap";
 import { pickRandomSlug } from "./lists/pick";
 import { useActiveList } from "./lists/useActiveList";
 import { useLists } from "./lists/useLists";
+import { MAX_NOTE_LENGTH } from "./notes/notesStore";
+import { useNotes } from "./notes/useNotes";
 import {
   Rating,
   applyRating,
@@ -50,6 +52,7 @@ function App() {
   const [useNeetCode, setUseNeetCode] = useState<boolean>(getUseNeetCode);
 
   const { progress, update } = useProgress();
+  const { notes, setNote } = useNotes();
   const { settings } = useSettings();
   const { lists } = useLists();
   const streak = useStreak();
@@ -59,6 +62,8 @@ function App() {
   // Categories only exist for NeetCode 150, so drop any choice when leaving it.
   useEffect(() => setCategory(Category.ALL), [active.id]);
   const [lastOpened, setLastOpened] = useState<string | null>(null);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteDraft, setNoteDraft] = useState("");
 
   useEffect(() => {
     storageGet<string>([LAST_OPENED_KEY], "local").then((res) =>
@@ -72,6 +77,8 @@ function App() {
   const finishRating = () => {
     storageRemove([LAST_OPENED_KEY], "local");
     setLastOpened(null);
+    setNoteOpen(false);
+    setNoteDraft("");
   };
 
   const handleRating = (rating: Rating) => {
@@ -79,6 +86,9 @@ function App() {
     update([lastOpened], (rec) =>
       applyRating(rec, rating, today(), settings.intervals),
     );
+    if (settings.personalNotes && noteOpen) {
+      setNote(lastOpened, noteDraft);
+    }
     streak.record();
     finishRating();
   };
@@ -221,6 +231,30 @@ function App() {
             <p id="recall_title" className="recall-title">
               How did <strong>{problemName(lastOpened)}</strong> go?
             </p>
+            {settings.personalNotes &&
+              (noteOpen ? (
+                <input
+                  type="text"
+                  className="recall-note-input"
+                  data-testid="recall_note_input"
+                  maxLength={MAX_NOTE_LENGTH}
+                  placeholder="1-line takeaway (e.g. monotonic stack; watch empty input)"
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="recall-note-toggle"
+                  data-testid="recall_note_toggle"
+                  onClick={() => {
+                    setNoteDraft(notes[lastOpened] ?? "");
+                    setNoteOpen(true);
+                  }}
+                >
+                  {notes[lastOpened] ? "Show saved note" : "+ Add 1-line note"}
+                </button>
+              ))}
             <div className="recall-actions">
               <Button
                 id="nailed_button"

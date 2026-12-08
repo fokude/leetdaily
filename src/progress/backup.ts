@@ -1,4 +1,5 @@
 import { ProblemList } from "../lists/builtin";
+import { NotesMap, sanitizeNotes } from "../notes/notesStore";
 import {
   Settings,
   isSubmitPromptMode,
@@ -11,6 +12,7 @@ export interface Backup {
   progress: ProgressMap;
   lists: ProblemList[];
   settings?: Settings;
+  notes?: NotesMap;
 }
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -19,17 +21,23 @@ export const serializeBackup = (
   progress: ProgressMap,
   customLists: ProblemList[] = [],
   settings?: Settings,
-): string =>
-  JSON.stringify(
+  notes?: NotesMap,
+): string => {
+  const cleanNotes = notes ? sanitizeNotes(notes) : undefined;
+  return JSON.stringify(
     {
       version: 1,
       progress,
       lists: customLists.map(({ id, name, slugs }) => ({ id, name, slugs })),
       ...(settings ? { settings } : {}),
+      ...(cleanNotes && Object.keys(cleanNotes).length > 0
+        ? { notes: cleanNotes }
+        : {}),
     },
     null,
     2,
   );
+};
 
 const isRecord = (v: unknown): boolean => {
   if (typeof v !== "object" || v === null) return false;
@@ -61,6 +69,7 @@ const isSettings = (v: unknown): boolean => {
     (s.skipSolved === undefined || typeof s.skipSolved === "boolean") &&
     (s.difficultyFilter === undefined ||
       typeof s.difficultyFilter === "boolean") &&
+    (s.personalNotes === undefined || typeof s.personalNotes === "boolean") &&
     (s.submitPrompt === undefined || isSubmitPromptMode(s.submitPrompt)) &&
     isValidIntervals(s.intervals)
   );
@@ -84,6 +93,14 @@ export const parseBackup = (text: string): Backup => {
   if (data.settings !== undefined && !isSettings(data.settings)) {
     throw new Error("Bad settings in backup");
   }
+  if (
+    data.notes !== undefined &&
+    (typeof data.notes !== "object" ||
+      data.notes === null ||
+      Array.isArray(data.notes))
+  ) {
+    throw new Error("Bad notes in backup");
+  }
   return {
     progress: data.progress as ProgressMap,
     lists: (lists as ProblemList[]).map(({ id, name, slugs }) => ({
@@ -93,5 +110,6 @@ export const parseBackup = (text: string): Backup => {
       builtIn: false,
     })),
     ...(data.settings ? { settings: sanitizeSettings(data.settings) } : {}),
+    ...(data.notes !== undefined ? { notes: sanitizeNotes(data.notes) } : {}),
   };
 };

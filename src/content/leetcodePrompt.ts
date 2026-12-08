@@ -1,6 +1,7 @@
 import { BUILT_IN_LISTS } from "../lists/builtin";
 import { LAST_OPENED_KEY, problemName } from "../lists/catalog";
 import { loadCustomLists } from "../lists/customStore";
+import { MAX_NOTE_LENGTH, loadNotes, saveNote } from "../notes/notesStore";
 import { Rating, applyRating, today } from "../progress/records";
 import { loadProgress, saveProgress } from "../progress/store";
 import { loadSettings } from "../settings/settings";
@@ -52,8 +53,14 @@ const recordRating = async (
   }
 };
 
-const showToast = async (slug: string, intervals: number[]) => {
+const showToast = async (
+  slug: string,
+  intervals: number[],
+  personalNotes: boolean,
+) => {
   removeToast();
+
+  const existingNote = personalNotes ? ((await loadNotes())[slug] ?? "") : "";
 
   const theme = getThemeOption(await loadSyncedTheme());
   const isDark = theme.mode === "dark";
@@ -164,6 +171,21 @@ const showToast = async (slug: string, intervals: number[]) => {
       text-align: center;
       padding: 4px 0;
     }
+    .note-input {
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      font-size: 12px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid ${border};
+      background: ${secondaryBg};
+      color: ${textMain};
+      outline: none;
+    }
+    .note-input:focus {
+      border-color: ${theme.accent};
+    }
   `;
 
   const card = document.createElement("div");
@@ -200,6 +222,17 @@ const showToast = async (slug: string, intervals: number[]) => {
   header.appendChild(titleWrap);
   header.appendChild(closeBtn);
 
+  let noteInput: HTMLInputElement | null = null;
+  if (personalNotes) {
+    noteInput = document.createElement("input");
+    noteInput.type = "text";
+    noteInput.className = "note-input";
+    noteInput.maxLength = MAX_NOTE_LENGTH;
+    noteInput.placeholder = "1-line note (optional)...";
+    noteInput.value = existingNote;
+    noteInput.setAttribute("aria-label", "Personal note");
+  }
+
   const actions = document.createElement("div");
   actions.className = "actions";
 
@@ -216,6 +249,10 @@ const showToast = async (slug: string, intervals: number[]) => {
     btn.textContent = b.label;
     btn.addEventListener("click", async () => {
       await recordRating(slug, b.rating, intervals);
+      if (noteInput && noteInput.value !== existingNote) {
+        await saveNote(slug, noteInput.value);
+      }
+      noteInput?.remove();
       actions.replaceChildren();
       const saved = document.createElement("div");
       saved.className = "saved";
@@ -227,6 +264,7 @@ const showToast = async (slug: string, intervals: number[]) => {
   }
 
   card.appendChild(header);
+  if (noteInput) card.appendChild(noteInput);
   card.appendChild(actions);
   shadow.appendChild(style);
   shadow.appendChild(card);
@@ -262,7 +300,7 @@ const maybeShowPrompt = async () => {
       listSlugs,
     })
   ) {
-    await showToast(slug, settings.intervals);
+    await showToast(slug, settings.intervals, settings.personalNotes);
   }
 };
 

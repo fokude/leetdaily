@@ -11,6 +11,8 @@ import {
 } from "../lists/difficultyMap";
 import { useActiveList } from "../lists/useActiveList";
 import { useLists } from "../lists/useLists";
+import { MAX_NOTE_LENGTH } from "../notes/notesStore";
+import { useNotes } from "../notes/useNotes";
 import { parseBackup, serializeBackup } from "../progress/backup";
 import { dueLabel, lastLabel } from "../progress/format";
 import {
@@ -43,6 +45,7 @@ const DIFFICULTY_LABEL: Record<Difficulty, string> = {
 
 function Dashboard() {
   const { progress, loaded, update, replaceAll } = useProgress();
+  const { notes, setNote, replaceAllNotes } = useNotes();
   const { settings, updateSettings, replaceSettings } = useSettings();
   const streak = useStreak();
   const { lists, custom, addList, updateList, removeList, replaceCustom } =
@@ -55,6 +58,8 @@ function Dashboard() {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editingNoteSlug, setEditingNoteSlug] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
 
   const now = today();
   const queued = queuedSlugs(progress);
@@ -113,9 +118,12 @@ function Dashboard() {
   };
 
   const exportBackup = () => {
-    const blob = new Blob([serializeBackup(progress, custom, settings)], {
-      type: "application/json",
-    });
+    const blob = new Blob(
+      [serializeBackup(progress, custom, settings, notes)],
+      {
+        type: "application/json",
+      },
+    );
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `spaced-complexity-backup-${now}.json`;
@@ -178,6 +186,7 @@ function Dashboard() {
       await replaceAll(imported.progress);
       await replaceCustom(imported.lists);
       if (imported.settings) await replaceSettings(imported.settings);
+      if (imported.notes) await replaceAllNotes(imported.notes);
       setMessage(
         `Imported ${Object.keys(imported.progress).length} problems and ${imported.lists.length} custom lists.`,
       );
@@ -405,6 +414,62 @@ function Dashboard() {
                             </span>
                           ) : null;
                         })()}
+                      {settings.personalNotes && (
+                        <>
+                          <button
+                            type="button"
+                            className="dash-note-trigger"
+                            data-testid={`note_toggle_${slug}`}
+                            onClick={() => {
+                              if (editingNoteSlug === slug) {
+                                setEditingNoteSlug(null);
+                              } else {
+                                setNoteDraft(notes[slug] ?? "");
+                                setEditingNoteSlug(slug);
+                              }
+                            }}
+                          >
+                            {editingNoteSlug === slug
+                              ? "Close"
+                              : notes[slug]
+                                ? "Note"
+                                : "+ Note"}
+                          </button>
+                          {editingNoteSlug === slug && (
+                            <div className="dash-note-editor">
+                              <input
+                                type="text"
+                                className="dash-input dash-note-input"
+                                data-testid={`note_input_${slug}`}
+                                maxLength={MAX_NOTE_LENGTH}
+                                placeholder="1-line takeaway (empty clears note)..."
+                                value={noteDraft}
+                                autoFocus
+                                onChange={(e) => setNoteDraft(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    setNote(slug, noteDraft);
+                                    setEditingNoteSlug(null);
+                                  } else if (e.key === "Escape") {
+                                    setEditingNoteSlug(null);
+                                  }
+                                }}
+                              />
+                              <button
+                                type="button"
+                                className="dash-btn dash-note-save"
+                                data-testid={`note_save_${slug}`}
+                                onClick={() => {
+                                  setNote(slug, noteDraft);
+                                  setEditingNoteSlug(null);
+                                }}
+                              >
+                                Save
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
                     </td>
                     <td className="muted">{lastLabel(rec)}</td>
                     <td>
@@ -437,6 +502,8 @@ function Dashboard() {
         now={now}
         activeRecall={settings.activeRecall}
         totalReviews={settings.intervals.length}
+        personalNotes={settings.personalNotes}
+        notes={notes}
       />
 
       <section className="dash-card dash-danger">

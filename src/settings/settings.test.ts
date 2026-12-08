@@ -19,6 +19,7 @@ describe("settings", () => {
       activeRecall: false,
       skipSolved: false,
       difficultyFilter: true,
+      personalNotes: true,
       submitPrompt: "lists",
       intervals: [1, 2, 4],
     });
@@ -26,6 +27,7 @@ describe("settings", () => {
       activeRecall: false,
       skipSolved: false,
       difficultyFilter: true,
+      personalNotes: true,
       submitPrompt: "lists",
       intervals: [1, 2, 4],
     });
@@ -37,6 +39,7 @@ describe("settings", () => {
       activeRecall: false,
       skipSolved: true,
       difficultyFilter: false,
+      personalNotes: false,
       submitPrompt: "opened",
       intervals: DEFAULT_SETTINGS.intervals,
     });

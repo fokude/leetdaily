@@ -440,4 +440,36 @@ describe("App.tsx", () => {
 
     vi.unstubAllGlobals();
   });
+
+  test("personal notes are hidden by default and can be jotted when rating if enabled", async () => {
+    localStorage.clear();
+    localStorage.setItem("ld:local:lastOpened", JSON.stringify("two-sum"));
+    const { unmount } = render(<App />);
+    await screen.findByTestId("recall_card");
+    expect(screen.queryByTestId("recall_note_toggle")).not.toBeInTheDocument();
+    unmount();
+
+    localStorage.setItem(
+      "ld:sync:settings",
+      JSON.stringify({
+        activeRecall: true,
+        skipSolved: true,
+        difficultyFilter: false,
+        personalNotes: true,
+        submitPrompt: "opened",
+        intervals: [2, 5, 14, 30],
+      }),
+    );
+
+    render(<App />);
+    await userEvent.click(await screen.findByTestId("recall_note_toggle"));
+    await userEvent.type(
+      screen.getByTestId("recall_note_input"),
+      "use hash map",
+    );
+    await userEvent.click(screen.getByTestId("shaky_button"));
+
+    const { loadNotes } = await import("./notes/notesStore");
+    expect(await loadNotes()).toEqual({ "two-sum": "use hash map" });
+  });
 });
