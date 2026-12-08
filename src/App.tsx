@@ -188,34 +188,56 @@ function App() {
             className="logo-svg"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
             aria-hidden="true"
           >
-            <path
-              d="M 1.5 12 A 10.5 3.6 0 0 1 22.5 12"
-              transform="rotate(-24 12 12)"
-            />
+            <defs>
+              <radialGradient id="sc-planet-light" cx="32%" cy="28%" r="72%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.45" />
+                <stop offset="55%" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
+              </radialGradient>
+            </defs>
             <circle
-              cx="12"
-              cy="12"
-              r="6.4"
-              fill="var(--bg-card)"
-              stroke="none"
-            />
-            <circle
-              cx="12"
-              cy="12"
-              r="6.4"
+              cx="4.5"
+              cy="5.5"
+              r="0.75"
               fill="currentColor"
-              fillOpacity="0.16"
+              opacity="0.55"
             />
-            <path
-              d="M 1.5 12 A 10.5 3.6 0 0 0 22.5 12"
-              transform="rotate(-24 12 12)"
+            <circle
+              cx="19.5"
+              cy="18.5"
+              r="0.65"
+              fill="currentColor"
+              opacity="0.45"
             />
+            <g transform="rotate(-24 12 12)">
+              <path
+                d="M 1.5 12 A 10.5 3.6 0 0 1 22.5 12"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                opacity="0.45"
+              />
+            </g>
+            <circle cx="12" cy="12" r="6.2" fill="currentColor" />
+            <circle cx="12" cy="12" r="6.2" fill="url(#sc-planet-light)" />
+            <circle cx="9.8" cy="9.7" r="1.8" fill="#ffffff" opacity="0.28" />
+            <g transform="rotate(-24 12 12)">
+              <path
+                d="M 1.5 12 A 10.5 3.6 0 0 0 22.5 12"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 2.5 12.2 A 9.5 3.2 0 0 0 21.5 12.2"
+                stroke="#ffffff"
+                strokeWidth="0.75"
+                strokeLinecap="round"
+                opacity="0.4"
+              />
+            </g>
           </svg>
         </div>
         <div className="title-container">
