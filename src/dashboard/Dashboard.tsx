@@ -367,132 +367,136 @@ function Dashboard() {
         {!loaded ? (
           <p className="muted">Loading...</p>
         ) : (
-          <table className="dash-table">
-            <thead>
-              <tr>
-                <th>Solved</th>
-                <th>Problem</th>
-                <th>Last attempt</th>
-                <th>Revisit</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((slug) => {
-                const rec = progress[slug];
-                const inQueue = (rec?.box ?? 0) > 0;
-                return (
-                  <tr
-                    key={slug}
-                    data-testid={`row_${slug}`}
-                    className={`${rec?.solved ? "solved" : ""} ${inQueue ? "queued" : ""}`}
-                  >
-                    <td>
-                      <input
-                        type="checkbox"
-                        aria-label={`Mark ${problemName(slug)} solved`}
-                        data-testid={`solved_${slug}`}
-                        checked={rec?.solved ?? false}
-                        onChange={(e) =>
-                          update([slug], (r) => setSolved(r, e.target.checked))
-                        }
-                      />
-                    </td>
-                    <td>
-                      <ProblemLink
-                        slug={slug}
-                        activeRecall={settings.activeRecall}
-                      />
-                      {settings.difficultyFilter &&
-                        (() => {
-                          const diff = difficultyOf(slug);
-                          return diff ? (
-                            <span
-                              className={`dash-diff dash-diff-${diff}`}
-                              data-testid={`diff_${slug}`}
+          <div className="dash-table-wrap">
+            <table className="dash-table">
+              <thead>
+                <tr>
+                  <th>Solved</th>
+                  <th>Problem</th>
+                  <th>Last attempt</th>
+                  <th>Revisit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((slug) => {
+                  const rec = progress[slug];
+                  const inQueue = (rec?.box ?? 0) > 0;
+                  return (
+                    <tr
+                      key={slug}
+                      data-testid={`row_${slug}`}
+                      className={`${rec?.solved ? "solved" : ""} ${inQueue ? "queued" : ""}`}
+                    >
+                      <td>
+                        <input
+                          type="checkbox"
+                          aria-label={`Mark ${problemName(slug)} solved`}
+                          data-testid={`solved_${slug}`}
+                          checked={rec?.solved ?? false}
+                          onChange={(e) =>
+                            update([slug], (r) =>
+                              setSolved(r, e.target.checked),
+                            )
+                          }
+                        />
+                      </td>
+                      <td>
+                        <ProblemLink
+                          slug={slug}
+                          activeRecall={settings.activeRecall}
+                        />
+                        {settings.difficultyFilter &&
+                          (() => {
+                            const diff = difficultyOf(slug);
+                            return diff ? (
+                              <span
+                                className={`dash-diff dash-diff-${diff}`}
+                                data-testid={`diff_${slug}`}
+                              >
+                                {DIFFICULTY_LABEL[diff]}
+                              </span>
+                            ) : null;
+                          })()}
+                        {settings.personalNotes && (
+                          <>
+                            <button
+                              type="button"
+                              className="dash-note-trigger"
+                              data-testid={`note_toggle_${slug}`}
+                              onClick={() => {
+                                if (editingNoteSlug === slug) {
+                                  setEditingNoteSlug(null);
+                                } else {
+                                  setNoteDraft(notes[slug] ?? "");
+                                  setEditingNoteSlug(slug);
+                                }
+                              }}
                             >
-                              {DIFFICULTY_LABEL[diff]}
-                            </span>
-                          ) : null;
-                        })()}
-                      {settings.personalNotes && (
-                        <>
-                          <button
-                            type="button"
-                            className="dash-note-trigger"
-                            data-testid={`note_toggle_${slug}`}
-                            onClick={() => {
-                              if (editingNoteSlug === slug) {
-                                setEditingNoteSlug(null);
-                              } else {
-                                setNoteDraft(notes[slug] ?? "");
-                                setEditingNoteSlug(slug);
-                              }
-                            }}
-                          >
-                            {editingNoteSlug === slug
-                              ? "Close"
-                              : notes[slug]
-                                ? "Note"
-                                : "+ Note"}
-                          </button>
-                          {editingNoteSlug === slug && (
-                            <div className="dash-note-editor">
-                              <input
-                                type="text"
-                                className="dash-input dash-note-input"
-                                data-testid={`note_input_${slug}`}
-                                maxLength={MAX_NOTE_LENGTH}
-                                placeholder="1-line takeaway (empty clears note)..."
-                                value={noteDraft}
-                                autoFocus
-                                onChange={(e) => setNoteDraft(e.target.value)}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") {
+                              {editingNoteSlug === slug
+                                ? "Close"
+                                : notes[slug]
+                                  ? "Note"
+                                  : "+ Note"}
+                            </button>
+                            {editingNoteSlug === slug && (
+                              <div className="dash-note-editor">
+                                <input
+                                  type="text"
+                                  className="dash-input dash-note-input"
+                                  data-testid={`note_input_${slug}`}
+                                  maxLength={MAX_NOTE_LENGTH}
+                                  placeholder="1-line takeaway (empty clears note)..."
+                                  value={noteDraft}
+                                  autoFocus
+                                  onChange={(e) => setNoteDraft(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      setNote(slug, noteDraft);
+                                      setEditingNoteSlug(null);
+                                    } else if (e.key === "Escape") {
+                                      setEditingNoteSlug(null);
+                                    }
+                                  }}
+                                />
+                                <button
+                                  type="button"
+                                  className="dash-btn dash-note-save"
+                                  data-testid={`note_save_${slug}`}
+                                  onClick={() => {
                                     setNote(slug, noteDraft);
                                     setEditingNoteSlug(null);
-                                  } else if (e.key === "Escape") {
-                                    setEditingNoteSlug(null);
-                                  }
-                                }}
-                              />
-                              <button
-                                type="button"
-                                className="dash-btn dash-note-save"
-                                data-testid={`note_save_${slug}`}
-                                onClick={() => {
-                                  setNote(slug, noteDraft);
-                                  setEditingNoteSlug(null);
-                                }}
-                              >
-                                Save
-                              </button>
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </td>
-                    <td className="muted">{lastLabel(rec)}</td>
-                    <td>
-                      <button
-                        className="dash-link"
-                        data-testid={`queue_${slug}`}
-                        disabled={!settings.activeRecall}
-                        onClick={() =>
-                          update([slug], (r) =>
-                            inQueue && r
-                              ? removeFromQueue(r)
-                              : markForRevisit(r, now, settings.intervals),
-                          )
-                        }
-                      >
-                        {inQueue ? dueLabel(rec, now) + " (remove)" : "Add"}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                                  }}
+                                >
+                                  Save
+                                </button>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </td>
+                      <td className="muted">{lastLabel(rec)}</td>
+                      <td>
+                        <button
+                          className="dash-link"
+                          data-testid={`queue_${slug}`}
+                          disabled={!settings.activeRecall}
+                          onClick={() =>
+                            update([slug], (r) =>
+                              inQueue && r
+                                ? removeFromQueue(r)
+                                : markForRevisit(r, now, settings.intervals),
+                            )
+                          }
+                        >
+                          {inQueue ? dueLabel(rec, now) + " (remove)" : "Add"}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 

@@ -133,6 +133,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
@@ -157,6 +159,11 @@ body {
   height: 100%;
   background: var(--primary);
   transition: width 0.3s ease;
+}
+
+.dash-table-wrap {
+  width: 100%;
+  overflow-x: auto;
 }
 
 .dash-table {
@@ -628,4 +635,27 @@ body {
   font-size: 0.8rem;
   color: var(--text-muted);
   font-style: italic;
+}
+
+@media (max-width: 520px) {
+  .dash {
+    padding: 20px 12px 36px;
+  }
+
+  .dash-card {
+    padding: 14px;
+  }
+
+  .dash-modal {
+    padding: 16px;
+  }
+
+  .dash-setting-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dash-note-editor {
+    flex-wrap: wrap;
+  }
 }

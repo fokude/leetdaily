@@ -42,61 +42,63 @@ export function RevisitQueue({
           Nothing queued. Mark problems as shaky or missed from the popup.
         </p>
       ) : (
-        <table className="dash-table" data-testid="queue_table">
-          <thead>
-            <tr>
-              <th>Problem</th>
-              <th>Last attempt</th>
-              <th>Due</th>
-              <th>Progress</th>
-            </tr>
-          </thead>
-          <tbody>
-            {queued.map((slug) => {
-              const note = personalNotes ? notes[slug] : undefined;
-              const isRevealed = Boolean(revealed[slug]);
-              return (
-                <tr
-                  key={slug}
-                  className={progress[slug].due <= now ? "queued" : ""}
-                >
-                  <td>
-                    <ProblemLink slug={slug} activeRecall={activeRecall} />
-                    {note && (
-                      <button
-                        type="button"
-                        className="dash-note-trigger"
-                        data-testid={`queue_hint_${slug}`}
-                        onClick={() =>
-                          setRevealed((prev) => ({
-                            ...prev,
-                            [slug]: !prev[slug],
-                          }))
-                        }
-                      >
-                        {isRevealed ? "Hide hint" : "Show hint"}
-                      </button>
-                    )}
-                    {note && isRevealed && (
-                      <p
-                        className="dash-note-preview"
-                        data-testid={`queue_note_${slug}`}
-                      >
-                        {note}
-                      </p>
-                    )}
-                  </td>
-                  <td className="muted">{lastLabel(progress[slug])}</td>
-                  <td>{dueLabel(progress[slug], now)}</td>
-                  <td className="muted">
-                    {Math.min(progress[slug].box, totalReviews)} /{" "}
-                    {totalReviews}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="dash-table-wrap">
+          <table className="dash-table" data-testid="queue_table">
+            <thead>
+              <tr>
+                <th>Problem</th>
+                <th>Last attempt</th>
+                <th>Due</th>
+                <th>Progress</th>
+              </tr>
+            </thead>
+            <tbody>
+              {queued.map((slug) => {
+                const note = personalNotes ? notes[slug] : undefined;
+                const isRevealed = Boolean(revealed[slug]);
+                return (
+                  <tr
+                    key={slug}
+                    className={progress[slug].due <= now ? "queued" : ""}
+                  >
+                    <td>
+                      <ProblemLink slug={slug} activeRecall={activeRecall} />
+                      {note && (
+                        <button
+                          type="button"
+                          className="dash-note-trigger"
+                          data-testid={`queue_hint_${slug}`}
+                          onClick={() =>
+                            setRevealed((prev) => ({
+                              ...prev,
+                              [slug]: !prev[slug],
+                            }))
+                          }
+                        >
+                          {isRevealed ? "Hide hint" : "Show hint"}
+                        </button>
+                      )}
+                      {note && isRevealed && (
+                        <p
+                          className="dash-note-preview"
+                          data-testid={`queue_note_${slug}`}
+                        >
+                          {note}
+                        </p>
+                      )}
+                    </td>
+                    <td className="muted">{lastLabel(progress[slug])}</td>
+                    <td>{dueLabel(progress[slug], now)}</td>
+                    <td className="muted">
+                      {Math.min(progress[slug].box, totalReviews)} /{" "}
+                      {totalReviews}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

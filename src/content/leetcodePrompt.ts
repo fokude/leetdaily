@@ -86,7 +86,7 @@ const showToast = async (
   const style = document.createElement("style");
   style.textContent = `
     .toast {
-      width: 310px;
+      width: min(310px, calc(100vw - 32px));
       background: ${cardBg};
       color: ${textMain};
       border: 1px solid ${border};

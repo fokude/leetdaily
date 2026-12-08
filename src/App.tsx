@@ -195,13 +195,26 @@ function App() {
             aria-hidden="true"
           >
             <path
-              d="M 2 12 A 10 3.3 0 0 1 22 12"
-              transform="rotate(-25 12 12)"
+              d="M 1.5 12 A 10.5 3.6 0 0 1 22.5 12"
+              transform="rotate(-24 12 12)"
             />
-            <circle cx="12" cy="12" r="5.4" fill="var(--bg-card)" />
+            <circle
+              cx="12"
+              cy="12"
+              r="6.4"
+              fill="var(--bg-card)"
+              stroke="none"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="6.4"
+              fill="currentColor"
+              fillOpacity="0.16"
+            />
             <path
-              d="M 2 12 A 10 3.3 0 0 0 22 12"
-              transform="rotate(-25 12 12)"
+              d="M 1.5 12 A 10.5 3.6 0 0 0 22.5 12"
+              transform="rotate(-24 12 12)"
             />
           </svg>
         </div>
