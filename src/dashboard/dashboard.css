@@ -554,3 +554,34 @@ body {
   background: var(--primary);
   opacity: 0.92;
 }
+
+.dash-diff {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  vertical-align: middle;
+  border: 1px solid var(--border-color);
+  background: var(--secondary);
+  color: var(--text-muted);
+}
+
+.dash-diff-easy {
+  color: #16a34a;
+  border-color: rgba(22, 163, 74, 0.3);
+  background: rgba(22, 163, 74, 0.1);
+}
+
+.dash-diff-medium {
+  color: #d97706;
+  border-color: rgba(217, 119, 6, 0.3);
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.dash-diff-hard {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.3);
+  background: rgba(220, 38, 38, 0.1);
+}

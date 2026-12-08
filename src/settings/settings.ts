@@ -17,6 +17,8 @@ export interface Settings {
   activeRecall: boolean;
   /** Prefer unsolved problems when clicking Go; falls back to all once complete. */
   skipSolved: boolean;
+  /** Opt-in Easy / Medium / Hard difficulty filter in the popup and dashboard. */
+  difficultyFilter: boolean;
   /** When to show the post-submit rating toast on LeetCode. */
   submitPrompt: SubmitPromptMode;
   /** Days until next review at each stage; length is reviews needed to clear. */
@@ -38,6 +40,7 @@ export const INTERVAL_PRESETS: IntervalPreset[] = [
 export const DEFAULT_SETTINGS: Settings = {
   activeRecall: true,
   skipSolved: true,
+  difficultyFilter: false,
   submitPrompt: "opened",
   intervals: [2, 5, 14, 30],
 };
@@ -62,6 +65,7 @@ export const sanitizeSettings = (raw: unknown): Settings => {
     return {
       activeRecall: DEFAULT_SETTINGS.activeRecall,
       skipSolved: DEFAULT_SETTINGS.skipSolved,
+      difficultyFilter: DEFAULT_SETTINGS.difficultyFilter,
       submitPrompt: DEFAULT_SETTINGS.submitPrompt,
       intervals: [...DEFAULT_SETTINGS.intervals],
     };
@@ -76,6 +80,10 @@ export const sanitizeSettings = (raw: unknown): Settings => {
       typeof obj.skipSolved === "boolean"
         ? obj.skipSolved
         : DEFAULT_SETTINGS.skipSolved,
+    difficultyFilter:
+      typeof obj.difficultyFilter === "boolean"
+        ? obj.difficultyFilter
+        : DEFAULT_SETTINGS.difficultyFilter,
     submitPrompt: isSubmitPromptMode(obj.submitPrompt)
       ? obj.submitPrompt
       : DEFAULT_SETTINGS.submitPrompt,

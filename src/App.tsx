@@ -22,6 +22,7 @@ import {
   setUseNeetCode as saveUseNeetCode,
   slugOf,
 } from "./lists/catalog";
+import { DifficultyFilter } from "./lists/difficultyMap";
 import { pickRandomSlug } from "./lists/pick";
 import { useActiveList } from "./lists/useActiveList";
 import { useLists } from "./lists/useLists";
@@ -36,8 +37,16 @@ import { useProgress } from "./progress/useProgress";
 import { useSettings } from "./settings/useSettings";
 import { storageGet, storageRemove } from "./storage/storage";
 
+const DIFFICULTY_OPTIONS: { value: DifficultyFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "easy", label: "Easy" },
+  { value: "medium", label: "Medium" },
+  { value: "hard", label: "Hard" },
+];
+
 function App() {
   const [category, setCategory] = useState<Category>(Category.ALL);
+  const [difficulty, setDifficulty] = useState<DifficultyFilter>("all");
   const [useNeetCode, setUseNeetCode] = useState<boolean>(getUseNeetCode);
 
   const { progress, update } = useProgress();
@@ -108,7 +117,13 @@ function App() {
   const open150 = async () => {
     openProblem(
       problemFromSlug(
-        pickRandomSlug(active, category, progress, settings.skipSolved),
+        pickRandomSlug(
+          active,
+          category,
+          progress,
+          settings.skipSolved,
+          settings.difficultyFilter ? difficulty : "all",
+        ),
       ),
     );
   };
@@ -243,6 +258,28 @@ function App() {
 
       <div className="card">
         {hasCategories && <CategorySelect onChange={setCategory} />}
+
+        {settings.difficultyFilter && (
+          <div
+            className="difficulty-pills"
+            role="group"
+            aria-label="Difficulty filter"
+            data-testid="difficulty_filter"
+          >
+            {DIFFICULTY_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                data-testid={`difficulty_${opt.value}`}
+                aria-pressed={difficulty === opt.value}
+                className={`difficulty-pill ${difficulty === opt.value ? "active" : ""}`}
+                onClick={() => setDifficulty(opt.value)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="toggle-group">
           <span className="toggle-label">Solve on NeetCode</span>

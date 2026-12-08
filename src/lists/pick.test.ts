@@ -51,4 +51,34 @@ describe("pickRandomSlug", () => {
       "a",
     );
   });
+
+  test("narrows pool by difficulty and falls back when no problems match", () => {
+    const mixed: ProblemList = {
+      id: "mixed",
+      name: "Mixed",
+      slugs: ["two-sum", "lru-cache", "trapping-rain-water"],
+      builtIn: false,
+    };
+    for (let i = 0; i < 10; i++) {
+      expect(pickRandomSlug(mixed, Category.ALL, undefined, true, "easy")).toBe(
+        "two-sum",
+      );
+      expect(
+        pickRandomSlug(mixed, Category.ALL, undefined, true, "medium"),
+      ).toBe("lru-cache");
+      expect(pickRandomSlug(mixed, Category.ALL, undefined, true, "hard")).toBe(
+        "trapping-rain-water",
+      );
+    }
+
+    const easyOnly: ProblemList = {
+      id: "easy-only",
+      name: "Easy Only",
+      slugs: ["two-sum"],
+      builtIn: false,
+    };
+    expect(
+      pickRandomSlug(easyOnly, Category.ALL, undefined, true, "hard"),
+    ).toBe("two-sum");
+  });
 });

@@ -504,3 +504,37 @@ h1.app-title {
 .streak-chip.done svg {
   fill: currentColor;
 }
+
+.difficulty-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  padding: 3px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.difficulty-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 4px;
+  border-radius: calc(var(--radius-md) - 2px);
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+.difficulty-pill:hover:not(.active) {
+  color: var(--text-main);
+}
+
+.difficulty-pill.active {
+  background: var(--primary);
+  color: var(--text-inverse);
+}

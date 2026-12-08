@@ -4,6 +4,11 @@ import ThemeToggle from "../components/theme/ThemeToggle";
 import { SyncedSolvedResult } from "../leetcode/LeetcodeEndpoint";
 import { SOURCE_CODE_URL } from "../links";
 import { problemName } from "../lists/catalog";
+import {
+  Difficulty,
+  DifficultyFilter,
+  difficultyOf,
+} from "../lists/difficultyMap";
 import { useActiveList } from "../lists/useActiveList";
 import { useLists } from "../lists/useLists";
 import { parseBackup, serializeBackup } from "../progress/backup";
@@ -29,6 +34,12 @@ import "./dashboard.css";
 
 type Filter = "all" | "unsolved" | "solved" | "queued";
 
+const DIFFICULTY_LABEL: Record<Difficulty, string> = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+};
+
 function Dashboard() {
   const { progress, loaded, update, replaceAll } = useProgress();
   const { settings, updateSettings, replaceSettings } = useSettings();
@@ -38,6 +49,7 @@ function Dashboard() {
   const { active: list, setActiveId } = useActiveList(lists);
   const [creating, setCreating] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
+  const [difficulty, setDifficulty] = useState<DifficultyFilter>("all");
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -49,11 +61,16 @@ function Dashboard() {
   const solvedInList = list.slugs.filter((s) => progress[s]?.solved).length;
   const percent = Math.round((solvedInList / list.slugs.length) * 100);
 
+  const activeDifficulty = settings.difficultyFilter ? difficulty : "all";
+
   const visible = list.slugs.filter((slug) => {
     const rec = progress[slug];
-    if (filter === "solved") return rec?.solved;
-    if (filter === "unsolved") return !rec?.solved;
-    if (filter === "queued") return (rec?.box ?? 0) > 0;
+    if (filter === "solved" && !rec?.solved) return false;
+    if (filter === "unsolved" && rec?.solved) return false;
+    if (filter === "queued" && (rec?.box ?? 0) === 0) return false;
+    if (activeDifficulty !== "all" && difficultyOf(slug) !== activeDifficulty) {
+      return false;
+    }
     return true;
   });
 
@@ -282,6 +299,22 @@ function Dashboard() {
                 Edit
               </button>
             )}
+            {settings.difficultyFilter && (
+              <select
+                className="dash-select"
+                aria-label="Filter by difficulty"
+                value={difficulty}
+                data-testid="difficulty_select"
+                onChange={(e) =>
+                  setDifficulty(e.target.value as DifficultyFilter)
+                }
+              >
+                <option value="all">All difficulties</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            )}
             <select
               className="dash-select"
               value={filter}
@@ -337,6 +370,18 @@ function Dashboard() {
                         slug={slug}
                         activeRecall={settings.activeRecall}
                       />
+                      {settings.difficultyFilter &&
+                        (() => {
+                          const diff = difficultyOf(slug);
+                          return diff ? (
+                            <span
+                              className={`dash-diff dash-diff-${diff}`}
+                              data-testid={`diff_${slug}`}
+                            >
+                              {DIFFICULTY_LABEL[diff]}
+                            </span>
+                          ) : null;
+                        })()}
                     </td>
                     <td className="muted">{lastLabel(rec)}</td>
                     <td>

@@ -403,4 +403,41 @@ describe("App.tsx", () => {
 
     vi.unstubAllGlobals();
   });
+
+  test("difficulty filter is hidden by default and filters picked problems when enabled", async () => {
+    localStorage.clear();
+    const { unmount } = render(<App />);
+    expect(screen.queryByTestId("difficulty_filter")).not.toBeInTheDocument();
+    unmount();
+
+    localStorage.setItem(
+      "ld:sync:settings",
+      JSON.stringify({
+        activeRecall: true,
+        skipSolved: true,
+        difficultyFilter: true,
+        submitPrompt: "opened",
+        intervals: [2, 5, 14, 30],
+      }),
+    );
+    const updateTabMock = vi.fn();
+    vi.stubGlobal("chrome", {
+      tabs: {
+        query: vi.fn().mockImplementation((_q, cb) => cb([{ id: 9 }])),
+        update: updateTabMock,
+        create: vi.fn(),
+      },
+    });
+
+    render(<App />);
+    await userEvent.click(await screen.findByTestId("difficulty_hard"));
+    await userEvent.click(screen.getByTestId("search_button"));
+
+    const openedUrl = updateTabMock.mock.calls[0][1].url as string;
+    const slug = openedUrl.replace(/^.*\/problems\/([^/]+).*$/, "$1");
+    const { difficultyOf } = await import("./lists/difficultyMap");
+    expect(difficultyOf(slug)).toBe("hard");
+
+    vi.unstubAllGlobals();
+  });
 });

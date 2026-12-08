@@ -178,6 +178,24 @@ export function SettingsCard({
 
         <div className="dash-setting-row">
           <div>
+            <p className="dash-setting-title">Difficulty filter</p>
+            <p className="muted">
+              Show Easy / Medium / Hard filters in the popup and dashboard.
+            </p>
+          </div>
+          <label className="switch">
+            <input
+              type="checkbox"
+              data-testid="difficulty_filter_toggle"
+              checked={settings.difficultyFilter}
+              onChange={(e) => onUpdate({ difficultyFilter: e.target.checked })}
+            />
+            <span className="slider round"></span>
+          </label>
+        </div>
+
+        <div className="dash-setting-row">
+          <div>
             <p className="dash-setting-title">Active recall</p>
             <p className="muted">
               Ask for ratings in the popup and schedule missed or shaky problems

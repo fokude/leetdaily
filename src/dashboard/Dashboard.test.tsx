@@ -369,4 +369,25 @@ describe("Dashboard", () => {
 
     vi.unstubAllGlobals();
   });
+
+  test("difficulty filter is off by default and filters dashboard rows when enabled", async () => {
+    render(<Dashboard />);
+    await screen.findByTestId("list_progress");
+    expect(screen.queryByTestId("difficulty_select")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("diff_two-sum")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId("settings_button"));
+    await userEvent.click(screen.getByTestId("difficulty_filter_toggle"));
+    await userEvent.click(screen.getByTestId("settings_close"));
+
+    expect(screen.getByTestId("difficulty_select")).toBeInTheDocument();
+    expect(screen.getByTestId("diff_two-sum")).toHaveTextContent("Easy");
+
+    await userEvent.selectOptions(
+      screen.getByTestId("difficulty_select"),
+      "hard",
+    );
+    expect(screen.queryByTestId("row_two-sum")).not.toBeInTheDocument();
+    expect(screen.getByTestId("row_trapping-rain-water")).toBeInTheDocument();
+  });
 });

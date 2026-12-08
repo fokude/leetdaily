@@ -59,6 +59,8 @@ const isSettings = (v: unknown): boolean => {
   return (
     typeof s.activeRecall === "boolean" &&
     (s.skipSolved === undefined || typeof s.skipSolved === "boolean") &&
+    (s.difficultyFilter === undefined ||
+      typeof s.difficultyFilter === "boolean") &&
     (s.submitPrompt === undefined || isSubmitPromptMode(s.submitPrompt)) &&
     isValidIntervals(s.intervals)
   );
