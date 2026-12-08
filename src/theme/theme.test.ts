@@ -27,6 +27,8 @@ describe("theme", () => {
     expect(oppositeModeTheme("blossom")).toBe("blossom-dark");
     expect(oppositeModeTheme("redshift-light")).toBe("redshift");
     expect(oppositeModeTheme("nebula-light")).toBe("nebula");
+    expect(oppositeModeTheme("luna-light")).toBe("luna");
+    expect(oppositeModeTheme("luna")).toBe("luna-light");
 
     saveTheme(themeForPalette("nebula", "dark"));
     expect(getTheme()).toBe("nebula");

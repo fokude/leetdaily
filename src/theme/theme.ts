@@ -6,7 +6,8 @@ export type PaletteId =
   | "matcha"
   | "blossom"
   | "redshift"
-  | "nebula";
+  | "nebula"
+  | "luna";
 
 export type Theme =
   | "light"
@@ -18,7 +19,9 @@ export type Theme =
   | "redshift-light"
   | "redshift"
   | "nebula-light"
-  | "nebula";
+  | "nebula"
+  | "luna-light"
+  | "luna";
 
 export interface ThemeVariant {
   id: Theme;
@@ -84,6 +87,17 @@ export const PALETTES: PaletteOption[] = [
       accent: "#7c68ee",
     },
     dark: { id: "nebula", mode: "dark", bg: "#0e0d15", accent: "#a494ff" },
+  },
+  {
+    id: "luna",
+    label: "Luna",
+    light: {
+      id: "luna-light",
+      mode: "light",
+      bg: "#f7f7f8",
+      accent: "#3f3f46",
+    },
+    dark: { id: "luna", mode: "dark", bg: "#0a0a0b", accent: "#d4d4d8" },
   },
 ];
 
